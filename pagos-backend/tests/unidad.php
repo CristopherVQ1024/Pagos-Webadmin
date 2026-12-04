@@ -96,7 +96,7 @@ check('correo invalido', lanza(fn() => Validar::correo(['c' => 'ana'], 'c', true
 check('like escapa comodines', Validar::like('50%_x') === '%50\\%\\_x%');
 check('pagina limita', Validar::pagina(['limit' => '9999', 'antes_de' => '-5']) === [200, 0]);
 
-foreach (['pasarelas', 'culqi', 'niubiz'] as $archivo) {
+foreach (['pasarelas', 'culqi', 'niubiz', 'paypal'] as $archivo) {
     require __DIR__ . "/unidad/$archivo.php";
 }
 

@@ -41,7 +41,7 @@ $invalidos = [
     'nombre largo' => ['cliente_nombre' => str_repeat('n', 151)],
     'correo invalido' => ['cliente_correo' => 'sin-arroba'],
     'pasarelas como texto' => ['pasarelas' => 'culqi'],
-    'pasarela inexistente' => ['pasarelas' => ['paypal']],
+    'pasarela inexistente' => ['pasarelas' => ['mercadopago']],
     'pasarela repetida con arreglo' => ['pasarelas' => [['culqi']]],
     'vigencia de 5 horas' => ['expira_horas' => 5],
     'vigencia como texto' => ['expira_horas' => '24'],

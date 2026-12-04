@@ -1,0 +1,121 @@
+<header class="cabecera">
+  <div class="cabecera-texto">
+    <h1>Cobros</h1>
+    <p>Crea un enlace de pago, compártelo con tu cliente y sigue aquí su estado.</p>
+  </div>
+  <a mat-flat-button class="nuevo" routerLink="/pagos/nuevo">
+    <app-icono nombre="enlace" />
+    Nuevo cobro
+  </a>
+</header>
+
+<div class="filtros">
+  <div class="estados" role="group" aria-label="Filtrar por estado">
+    @for (f of filtrosEstado; track f.etiqueta) {
+      <button
+        type="button"
+        class="chip"
+        [class.activo]="estado() === f.valor"
+        [attr.aria-pressed]="estado() === f.valor"
+        (click)="elegirEstado(f.valor)"
+      >
+        {{ f.etiqueta }}
+      </button>
+    }
+  </div>
+
+  <form class="buscar" role="search" (ngSubmit)="aplicarBusqueda()">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Buscar</mat-label>
+      <input
+        matInput
+        name="buscar"
+        [(ngModel)]="buscar"
+        maxlength="100"
+        autocomplete="off"
+        placeholder="Concepto, referencia o cliente"
+      />
+      @if (buscar) {
+        <button
+          matSuffix
+          mat-icon-button
+          type="button"
+          aria-label="Limpiar la búsqueda"
+          (click)="limpiarBusqueda()"
+        >
+          <app-icono nombre="cerrar" />
+        </button>
+      }
+    </mat-form-field>
+  </form>
+</div>
+
+@if (error(); as mensaje) {
+  <div class="error-carga">
+    <app-aviso tono="error">{{ mensaje }}</app-aviso>
+    <button mat-stroked-button type="button" (click)="cargar()">Reintentar</button>
+  </div>
+}
+
+@if (cargado()) {
+  <ul class="lista" [class.atenuada]="cargando()">
+    @for (p of pagos(); track p.id) {
+      <li>
+        <a class="fila" [routerLink]="['/pagos', p.id]">
+          <span class="principal">
+            <span class="concepto">{{ p.concepto }}</span>
+            <span class="meta">
+              {{ fecha(p.creado_en) }}
+              @if (p.referencia) {
+                · Ref. {{ p.referencia }}
+              }
+              @if (p.cliente_nombre) {
+                · {{ p.cliente_nombre }}
+              }
+              @if (p.pasarela) {
+                · {{ nombrePasarela(p.pasarela) }}
+              }
+            </span>
+          </span>
+          <span class="lado">
+            <span class="monto">{{ monto(p.monto, p.moneda) }}</span>
+            <span class="marcas">
+              @if (p.revisar) {
+                <span class="marca marca-revisar"><app-icono nombre="alerta" /> Revisar</span>
+              }
+              @if (p.vencido) {
+                <span class="marca marca-vencido">Vencido</span>
+              } @else {
+                <span class="marca" [class]="'marca marca-' + p.estado">{{ nombresEstado[p.estado] }}</span>
+              }
+            </span>
+          </span>
+        </a>
+      </li>
+    } @empty {
+      <li class="vacio">
+        @if (estado() || buscar) {
+          No hay cobros con ese filtro.
+        } @else {
+          Aún no has creado cobros. Empieza con <a routerLink="/pagos/nuevo">Nuevo cobro</a>.
+        }
+      </li>
+    }
+  </ul>
+
+  @if (hayMas()) {
+    <div class="mas">
+      <button mat-stroked-button type="button" [disabled]="cargando()" (click)="cargar(true)">
+        @if (cargando()) {
+          <mat-spinner diameter="18" />
+        }
+        Ver más cobros
+      </button>
+    </div>
+  }
+} @else if (cargando()) {
+  <p class="cargando" role="status">
+    <mat-spinner diameter="22" />
+    Cargando cobros
+  </p>
+}

@@ -25,7 +25,7 @@ $pdo->exec('DELETE FROM T_CREDENCIALES');
 echo "\nlistado\n";
 espera('listar sin token 401', 401, http('GET', '/pasarelas'));
 $r = espera('operador lista las pasarelas', 200, http('GET', '/pasarelas', $tokenOperador));
-check('modo real y las dos pasarelas', $r['modo'] === 'real' && array_column($r['pasarelas'], 'id') === ['culqi', 'niubiz'], $r);
+check('modo real y las tres pasarelas', $r['modo'] === 'real' && array_column($r['pasarelas'], 'id') === ['culqi', 'niubiz', 'paypal'], $r);
 check('cada pasarela trae la forma del contrato', array_keys($r['pasarelas'][0]) === ['id', 'nombre', 'flujo', 'capacidades', 'campos', 'guia', 'conexiones'] && array_keys($r['pasarelas'][0]['conexiones']) === ['pruebas', 'produccion'] && $r['pasarelas'][0]['conexiones']['pruebas'] === null && $r['pasarelas'][0]['conexiones']['produccion'] === null, $r['pasarelas'][0]);
 check('culqi y niubiz declaran su flujo y capacidades', $r['pasarelas'][0]['flujo'] === 'token' && $r['pasarelas'][1]['flujo'] === 'retorno' && $r['pasarelas'][0]['capacidades']['webhook'] === true && $r['pasarelas'][1]['capacidades']['webhook'] === false, $r['pasarelas']);
 check('los campos secretos van marcados y sin valor', array_column($r['pasarelas'][0]['campos'], 'secreto', 'clave') === ['llave_publica' => false, 'llave_secreta' => true] && !str_contains(json_encode($r), 'valor'), $r['pasarelas'][0]['campos']);
@@ -37,7 +37,7 @@ espera('operador no activa 403', 403, http('PUT', '/pasarelas/culqi/pruebas/acti
 espera('operador no desconecta 403', 403, http('DELETE', '/pasarelas/culqi/pruebas', $tokenOperador));
 espera('conectar sin token 401', 401, http('PUT', '/pasarelas/culqi/pruebas', null, $culqiPruebas));
 check('ambiente fuera de la ruta no existe', in_array(http('PUT', '/pasarelas/culqi/otro', $tokenAlfa, $culqiPruebas)['code'], [404, 405], true));
-espera('pasarela desconocida 404', 404, http('PUT', '/pasarelas/paypal/pruebas', $tokenAlfa, $culqiPruebas));
+espera('pasarela desconocida 404', 404, http('PUT', '/pasarelas/mercadopago/pruebas', $tokenAlfa, $culqiPruebas));
 espera('validar una pasarela sin conexion 404', 404, http('POST', '/pasarelas/culqi/pruebas/validar', $tokenAlfa));
 espera('activar una pasarela sin conexion 404', 404, http('PUT', '/pasarelas/culqi/pruebas/activa', $tokenAlfa, ['activa' => true]));
 espera('desconectar una pasarela sin conexion 404', 404, http('DELETE', '/pasarelas/culqi/pruebas', $tokenAlfa));

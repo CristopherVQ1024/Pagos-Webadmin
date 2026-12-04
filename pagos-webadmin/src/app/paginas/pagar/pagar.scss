@@ -1,0 +1,211 @@
+:host {
+  display: block;
+  min-height: 100dvh;
+  background: var(--c-papel);
+}
+
+.pagina {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 16px;
+  min-height: 100dvh;
+  padding: clamp(16px, 6vh, 64px) 16px 32px;
+}
+
+.tarjeta {
+  display: grid;
+  gap: 20px;
+  width: min(100%, 480px);
+  padding: 28px;
+  border-radius: var(--r-l);
+  background: var(--c-superficie);
+  box-shadow: var(--e-2);
+}
+
+.cabecera {
+  display: grid;
+  gap: 4px;
+  text-align: center;
+}
+
+.empresa {
+  color: var(--c-tinta-suave);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.concepto {
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.monto {
+  margin-top: 8px;
+  font-size: clamp(2rem, 1.6rem + 2vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.nota {
+  color: var(--c-tinta-suave);
+  font-size: 0.875rem;
+}
+
+.prueba {
+  --icono: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--r-m);
+  background: var(--c-ambar-suave);
+  color: var(--c-ambar);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.aviso {
+  display: flex;
+}
+
+.estado {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+.resultado {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding-block: 8px;
+  text-align: center;
+
+  h2 {
+    font-size: 1.25rem;
+  }
+
+  p {
+    color: var(--c-tinta-suave);
+  }
+}
+
+.sello {
+  --icono: 28px;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--c-primario-suave);
+  color: var(--c-primario);
+}
+
+.sello-espera {
+  background: var(--c-ambar-suave);
+  color: var(--c-ambar);
+}
+
+.formulario {
+  display: grid;
+  gap: 16px;
+
+  mat-form-field {
+    width: 100%;
+  }
+}
+
+.medios {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    margin-bottom: 10px;
+    padding: 0;
+    font-weight: 650;
+  }
+}
+
+.medio {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 2px 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--c-linea-fuerte);
+  border-radius: var(--r-m);
+  cursor: pointer;
+  transition: border-color 120ms, background 120ms;
+
+  input {
+    grid-row: span 2;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--c-primario);
+  }
+
+  &.elegido {
+    border-color: var(--c-primario);
+    background: var(--c-primario-suave);
+  }
+}
+
+.medio-nombre {
+  font-weight: 650;
+}
+
+.medio-ayuda {
+  color: var(--c-tinta-suave);
+  font-size: 0.875rem;
+}
+
+.pagar {
+  --mat-button-filled-container-height: 52px;
+  --mat-button-filled-container-shape: 14px;
+  width: 100%;
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.pasarela {
+  display: grid;
+  justify-items: stretch;
+  gap: 12px;
+  text-align: center;
+}
+
+.simulado {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.boton-paypal {
+  display: block;
+  min-height: 48px;
+}
+
+.pie {
+  --icono: 15px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+  max-width: 480px;
+  color: var(--c-tinta-suave);
+  font-size: 0.8125rem;
+  text-align: left;
+}
+
+@media (max-width: 480px) {
+  .tarjeta {
+    padding: 22px 18px;
+  }
+}

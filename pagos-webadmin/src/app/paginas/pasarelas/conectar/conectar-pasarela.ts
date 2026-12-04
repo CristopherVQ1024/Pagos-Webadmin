@@ -71,6 +71,26 @@ export class ConectarPasarela implements OnInit {
   protected readonly descripciones = DESCRIPCION_AMBIENTE;
   protected readonly modo = this.servicio.modo;
 
+  protected readonly listo = signal(false);
+  protected readonly errorCarga = signal<string | null>(null);
+  protected readonly pasoInicial = signal(0);
+  protected readonly elegido = signal<Ambiente | null>(null);
+  protected readonly validacion = signal<EstadoValidacion>('inactiva');
+  protected readonly mensaje = signal<string | null>(null);
+  protected readonly valido = signal(false);
+  protected readonly copiado = signal(false);
+
+  protected readonly info = computed(
+    () => this.servicio.lista().find((p) => p.id === this.pasarela()) ?? null,
+  );
+  protected readonly campos = computed(() => this.info()?.campos ?? null);
+  protected readonly ambienteSel = computed<Ambiente>(() => {
+    const elegido = this.elegido();
+    if (elegido) return elegido;
+    const pedido = this.ambiente();
+    return esAmbiente(pedido) ? pedido : (this.auth.empresa()?.ambiente ?? 'pruebas');
+  });
+
   protected readonly conexion = computed(() => this.info()?.conexiones[this.ambienteSel()] ?? null);
   protected readonly textoAmbiente = computed(() =>
     this.ambienteSel() === 'pruebas' ? 'de pruebas' : 'de producción',

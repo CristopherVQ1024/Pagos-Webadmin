@@ -9,6 +9,7 @@ final class Catalogo
     private const CLASES = [
         'culqi' => CulqiPasarela::class,
         'niubiz' => NiubizPasarela::class,
+        'paypal' => PaypalPasarela::class,
     ];
 
     private static ?ClienteHttp $cliente = null;

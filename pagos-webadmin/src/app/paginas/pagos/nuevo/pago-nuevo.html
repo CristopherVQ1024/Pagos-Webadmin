@@ -1,0 +1,142 @@
+<a class="volver" routerLink="/pagos">
+  <app-icono nombre="atras" />
+  Cobros
+</a>
+
+<header class="cabecera">
+  <h1>Nuevo cobro</h1>
+  <p>
+    Al crearlo obtienes un enlace para enviar a tu cliente. El cobro se hace en el ambiente de
+    {{ ambiente() === 'pruebas' ? 'pruebas, sin dinero real' : 'producción' }}.
+  </p>
+</header>
+
+<form class="tarjeta form-cobro" [formGroup]="formulario" (ngSubmit)="enviar()" novalidate>
+  @if (error(); as mensaje) {
+    <app-aviso tono="error">{{ mensaje }}</app-aviso>
+  }
+
+  <section class="bloque">
+    <h2>Qué cobras</h2>
+
+    <mat-form-field appearance="outline" hideRequiredMarker>
+      <mat-label>Concepto</mat-label>
+      <input matInput formControlName="concepto" maxlength="150" placeholder="Ej. Paquete Cusco 3 días" />
+      <mat-hint>Lo verá tu cliente al pagar</mat-hint>
+      @if (formulario.controls.concepto.hasError('required')) {
+        <mat-error>Escribe qué estás cobrando</mat-error>
+      }
+    </mat-form-field>
+
+    <div class="monto-fila">
+      <mat-button-toggle-group
+        formControlName="moneda"
+        class="moneda"
+        aria-label="Moneda"
+        hideSingleSelectionIndicator
+      >
+        <mat-button-toggle value="PEN">Soles</mat-button-toggle>
+        <mat-button-toggle value="USD">Dólares</mat-button-toggle>
+      </mat-button-toggle-group>
+
+      <mat-form-field appearance="outline" hideRequiredMarker class="monto">
+        <mat-label>Monto</mat-label>
+        <span matTextPrefix>{{ formulario.controls.moneda.value === 'PEN' ? 'S/' : 'US$' }}&nbsp;</span>
+        <input matInput formControlName="monto" inputmode="decimal" autocomplete="off" placeholder="0.00" />
+        @if (vistaMonto()) {
+          <mat-hint>{{ vistaMonto() }}</mat-hint>
+        }
+        @if (formulario.controls.monto.hasError('required')) {
+          <mat-error>Escribe el monto</mat-error>
+        } @else if (formulario.controls.monto.hasError('formato')) {
+          <mat-error>Usa solo números y hasta dos decimales, por ejemplo 150.50</mat-error>
+        } @else if (formulario.controls.monto.hasError('minimo')) {
+          <mat-error>El monto mínimo es 1.00</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Referencia (opcional)</mat-label>
+      <input matInput formControlName="referencia" maxlength="60" placeholder="Ej. número de pedido" />
+      <mat-hint>Para encontrarlo después. No se puede repetir.</mat-hint>
+    </mat-form-field>
+  </section>
+
+  <section class="bloque">
+    <h2>A quién (opcional)</h2>
+    <div class="dos-columnas">
+      <mat-form-field appearance="outline">
+        <mat-label>Nombre del cliente</mat-label>
+        <input matInput formControlName="clienteNombre" maxlength="150" autocomplete="off" />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Correo del cliente</mat-label>
+        <input
+          matInput
+          type="email"
+          formControlName="clienteCorreo"
+          maxlength="190"
+          autocomplete="off"
+          inputmode="email"
+          autocapitalize="none"
+          spellcheck="false"
+        />
+        @if (formulario.controls.clienteCorreo.hasError('email')) {
+          <mat-error>El correo no es válido</mat-error>
+        }
+      </mat-form-field>
+    </div>
+    <p class="nota">El cliente no ve estos datos, son solo para tu control.</p>
+  </section>
+
+  <section class="bloque">
+    <h2>Cómo se paga</h2>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Vigencia del enlace</mat-label>
+      <mat-select formControlName="vigencia">
+        <mat-option value="sin">No vence</mat-option>
+        <mat-option value="24">24 horas</mat-option>
+        <mat-option value="72">3 días</mat-option>
+        <mat-option value="168">7 días</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    @if (disponibles().length) {
+      <fieldset class="pasarelas">
+        <legend>Medios de pago</legend>
+        @for (d of disponibles(); track d.id) {
+          <mat-checkbox
+            [checked]="elegidas().includes(d.id)"
+            (change)="alternar(d.id, $event.checked)"
+          >
+            {{ d.nombre }}
+            @if (d.minimo) {
+              <span class="minimo">desde {{ d.minimo }}</span>
+            }
+          </mat-checkbox>
+        }
+        <p class="nota">Si no marcas ninguno, tu cliente podrá elegir entre todos los conectados.</p>
+      </fieldset>
+    } @else {
+      <app-aviso>
+        No tienes una pasarela conectada y activa que cobre en
+        {{ formulario.controls.moneda.value === 'PEN' ? 'soles' : 'dólares' }} en este ambiente.
+        <a routerLink="/pasarelas">Conecta una</a> para poder crear el cobro.
+      </app-aviso>
+    }
+  </section>
+
+  <div class="botones">
+    <a mat-button routerLink="/pagos">Cancelar</a>
+    <button mat-flat-button type="submit" [disabled]="enviando()">
+      @if (enviando()) {
+        <mat-progress-spinner mode="indeterminate" diameter="18" />
+        Creando
+      } @else {
+        Crear cobro
+      }
+    </button>
+  </div>
+</form>

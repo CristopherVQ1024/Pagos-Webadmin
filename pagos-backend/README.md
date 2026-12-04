@@ -48,7 +48,7 @@ Ver `.env.example`. Las obligatorias son `DB_DATABASE`, `DB_USERNAME`, `DB_PASSW
 - `CORS_ORIGINS`: orígenes permitidos, separados por coma y sin espacios.
 - `TRUSTED_PROXIES`: IPs de los proxies de los que se acepta `X-Forwarded-For`. Vacío si no hay proxy, porque los límites de intentos usan la IP del cliente.
 - `APP_BASE_PATH`: carpeta donde se publica la API, vacío si va en la raíz.
-- `CULQI_API_URL`, `CULQI_CHECKOUT_JS`, `NIUBIZ_URL_PRUEBAS`, `NIUBIZ_URL_PRODUCCION`, `NIUBIZ_JS_PRUEBAS`, `NIUBIZ_JS_PRODUCCION`: direcciones de las pasarelas. Los valores por defecto de `.env.example` son los verificados el 2026-12-04, y un `.env` creado antes de esa fecha puede traer direcciones anteriores que hay que revisar.
+- `CULQI_API_URL`, `CULQI_CHECKOUT_JS`, `NIUBIZ_URL_PRUEBAS`, `NIUBIZ_URL_PRODUCCION`, `NIUBIZ_JS_PRUEBAS`, `NIUBIZ_JS_PRODUCCION`, `PAYPAL_API_PRUEBAS`, `PAYPAL_API_PRODUCCION`, `PAYPAL_JS_PRUEBAS`, `PAYPAL_JS_PRODUCCION`: direcciones de las pasarelas. Los valores por defecto de `.env.example` son los verificados el 2026-12-04, y un `.env` creado antes de esa fecha puede traer direcciones anteriores que hay que revisar.
 - `PAGOS_HTTP_TIMEOUT`: segundos de espera máxima a una pasarela, 20 por defecto.
 
 ## Estructura
@@ -58,7 +58,7 @@ public/index.php        entrada y manejador global de errores
 src/Routes              un archivo por recurso
 src/Controllers         toman datos del request y llaman al servicio
 src/Services            validan, aplican reglas y dan formato
-src/Services/Pasarelas  contrato Pasarela, Culqi, Niubiz, simulada, cliente HTTP y catálogo
+src/Services/Pasarelas  contrato Pasarela, Culqi, Niubiz, PayPal, simulada, cliente HTTP y catálogo
 src/Models              una clase por tabla
 src/Middleware          auth.php y cors.php
 src/Support             ApiError, Validar, Cifrado, Limite, Redactar, Despues
@@ -119,7 +119,7 @@ Reglas de usuarios: nadie cambia su propio rol ni se desactiva a sí mismo (403)
 
 `scripts/dev.sh probar` corre `tests/unidad.php`, sin base de datos, y después `tests/run.php`. Este último recrea `pagos_test`, aplica el esquema dos veces, levanta la API con `php -S` sobre una copia temporal y recorre todo por HTTP. En cada respuesta comprueba que no aparezcan los secretos de prueba ni un hash de clave. Nunca toca la base `pagos`.
 
-`tests/unidad.php` carga además `tests/unidad/pasarelas.php`, `culqi.php` y `niubiz.php`, que usan un cliente HTTP falso con respuestas en cola: montos en céntimos, estados de cobro, respuestas vacías o mal formadas sin excepciones, caída de red al cobrar (desconocido), webhooks y la pasarela simulada.
+`tests/unidad.php` carga además `tests/unidad/pasarelas.php`, `culqi.php`, `niubiz.php` y `paypal.php`, que usan un cliente HTTP falso con respuestas en cola: montos en céntimos, estados de cobro, respuestas vacías o mal formadas sin excepciones, caída de red al cobrar (desconocido), webhooks y la pasarela simulada.
 
 `tests/run.php` levanta la API real contra Culqi y Niubiz falsos (`tests/falsos`, puertos 8095 y 8096, con las formas de respuesta verificadas) con `PAGOS_HTTP_TIMEOUT=2`, y una segunda API en modo simulado en el puerto 8098. Revisa además que los logs no contengan llaves.
 
@@ -143,7 +143,17 @@ Cambios frente al plan:
 - El script de Culqi es `https://js.culqi.com/checkout-js` y no la ruta anterior de `checkout.culqi.com`.
 - Niubiz sí tiene API de devolución y de anulación, pero no está integrada: `devolucion` queda en falso y la devolución se registra como externa.
 
+PayPal, revisado el 2026-12-04 contra [Orders v2](https://developer.paypal.com/api/orders/v2/), [Payments v2](https://developer.paypal.com/api/payments/v2/), el [SDK web v6](https://developer.paypal.com/sdk/js/set-up) y las [monedas](https://developer.paypal.com/api/rest/reference/currency-codes/):
+- PayPal no acepta soles. `monedas` devuelve solo `USD` y el mínimo propio es US$ 1.00 (100 céntimos), elegido por nosotros y no por PayPal.
+- Llaves: `client_id` público y `client_secret` secreto. Se validan pidiendo `POST /v1/oauth2/token` con Basic, y un 400, 401 o 403 se toma como llave rechazada.
+- Flujo `token`: `prepararCheckout` crea la orden con `intent: CAPTURE`, `custom_id` igual al id del intento, `invoice_id` `codigo-intento` y `PayPal-Request-Id`. El front la abre con el SDK v6 y envía el id de la orden como `token` a `/confirmar`. Si PayPal vuelve navegando, llega como `?token=` al retorno, que ya lo acepta.
+- `confirmarCobro` primero consulta la orden y solo captura si su `custom_id` es el del intento y está `APPROVED`. Si ya está `COMPLETED`, lee la captura sin capturar de nuevo. La referencia que se guarda es el id de la captura, no el de la orden.
+- Captura `COMPLETED` es aprobado, `DECLINED` o `FAILED` es rechazo, y `PENDING` queda desconocido para revisar. Un 422 con `INSTRUMENT_DECLINED`, `TRANSACTION_REFUSED` o `PAYER_CANNOT_PAY` es rechazo.
+- `consultar` usa `GET /v2/payments/captures/{id}` y `devolver` usa `POST /v2/payments/captures/{id}/refund` por el total.
+- El webhook no verifica la firma de PayPal: igual que con Culqi, el evento `PAYMENT.CAPTURE.*` solo avisa y el estado se confirma con `consultar`.
+
 Sin confirmar, queda como supuesto:
+- PayPal solo se probó con un cliente HTTP falso. No se hizo un cobro en su sandbox ni se probó el SDK v6 en el navegador, porque aún no existe la página pública de pago.
 - No se verificó un cobro real aprobado de Culqi ni la forma exacta de un rechazo 3DS en producción, solo la documentación.
 - La clave de transacción de Niubiz en sandbox no valida a quién pertenece el código de comercio, así que la validación de un código ajeno solo se comprueba en producción.
 - Niubiz no tiene consulta de ventas documentada para Pago Web. El endpoint de consulta que responde en sandbox no figura en la documentación leída y no se usa. `consultar` responde desconocido.

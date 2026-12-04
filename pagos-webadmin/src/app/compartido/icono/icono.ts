@@ -21,7 +21,8 @@ export type NombreIcono =
   | 'atras'
   | 'refrescar'
   | 'papelera'
-  | 'llave';
+  | 'llave'
+  | 'cerrar';
 
 const TRAZOS: Record<NombreIcono, string[]> = {
   tablero: ['M3 3h7v9H3z', 'M14 3h7v5h-7z', 'M14 12h7v9h-7z', 'M3 16h7v5H3z'],
@@ -77,6 +78,7 @@ const TRAZOS: Record<NombreIcono, string[]> = {
   ],
   externo: ['M15 3h6v6', 'M10 14 21 3', 'M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'],
   atras: ['m12 19-7-7 7-7', 'M19 12H5'],
+  cerrar: ['M18 6 6 18', 'm6 6 12 12'],
   refrescar: [
     'M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8',
     'M21 3v5h-5',

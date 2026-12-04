@@ -56,6 +56,8 @@ function resultadoEs(Resultado $r, string $estado): bool
 $_ENV['CULQI_API_URL'] = 'http://culqi.test/v2';
 $_ENV['NIUBIZ_URL_PRUEBAS'] = 'http://niubiz-pruebas.test';
 $_ENV['NIUBIZ_URL_PRODUCCION'] = 'http://niubiz-prod.test';
+$_ENV['PAYPAL_API_PRUEBAS'] = 'http://paypal-pruebas.test';
+$_ENV['PAYPAL_API_PRODUCCION'] = 'http://paypal-prod.test';
 $_ENV['PAGOS_MODO'] = 'simulado';
 
 echo "\nllaves y catalogo\n";
@@ -69,8 +71,8 @@ check('llaves no muestra el secreto al volcar', !str_contains($volcado, $secreto
 check('catalogo en modo simulado envuelve la pasarela', Catalogo::obtener('culqi') instanceof PasarelaSimulada);
 $_ENV['PAGOS_MODO'] = 'real';
 check('catalogo en modo real entrega la pasarela real', Catalogo::obtener('culqi') instanceof CulqiPasarela && Catalogo::obtener('niubiz') instanceof NiubizPasarela);
-check('catalogo lista las pasarelas', array_keys(Catalogo::todas()) === ['culqi', 'niubiz']);
-check('pasarela desconocida da 404', lanza(fn() => Catalogo::obtener('paypal'), App\Support\ApiError::class));
+check('catalogo lista las pasarelas', array_keys(Catalogo::todas()) === ['culqi', 'niubiz', 'paypal']);
+check('pasarela desconocida da 404', lanza(fn() => Catalogo::obtener('mercadopago'), App\Support\ApiError::class));
 check('modo invalido cae en simulado', ($_ENV['PAGOS_MODO'] = 'otro') && Catalogo::modo() === 'simulado');
 $_ENV['PAGOS_MODO'] = 'simulado';
 

@@ -16,6 +16,11 @@ export const routes: Routes = [
     loadComponent: () => import('./paginas/registro/registro').then((m) => m.Registro),
   },
   {
+    path: 'pagar/:empresa/:codigo',
+    title: 'Pagar',
+    loadComponent: () => import('./paginas/pagar/pagar').then((m) => m.Pagar),
+  },
+  {
     path: '',
     canActivate: [authGuard],
     loadComponent: () => import('./layout/shell/shell').then((m) => m.Shell),
@@ -32,12 +37,24 @@ export const routes: Routes = [
       },
       {
         path: 'pagos',
-        title: 'Cobros',
-        data: {
-          titulo: 'Cobros',
-          descripcion: 'Aquí crearás enlaces de pago y seguirás el estado de cada cobro.',
-        },
-        loadComponent: () => import('./paginas/pendiente/pendiente').then((m) => m.Pendiente),
+        children: [
+          {
+            path: '',
+            title: 'Cobros',
+            loadComponent: () => import('./paginas/pagos/lista/pagos-lista').then((m) => m.PagosLista),
+          },
+          {
+            path: 'nuevo',
+            title: 'Nuevo cobro',
+            loadComponent: () => import('./paginas/pagos/nuevo/pago-nuevo').then((m) => m.PagoNuevo),
+          },
+          {
+            path: ':id',
+            title: 'Cobro',
+            loadComponent: () =>
+              import('./paginas/pagos/detalle/pago-detalle').then((m) => m.PagoDetalle),
+          },
+        ],
       },
       {
         path: 'pasarelas',

@@ -1,0 +1,187 @@
+<div class="pagina">
+  <main class="tarjeta">
+    @if (errorCarga(); as error) {
+      <div class="estado">
+        <app-aviso tono="error">{{ error }}</app-aviso>
+        <button mat-stroked-button type="button" (click)="cargar()">Reintentar</button>
+      </div>
+    } @else if (pago(); as p) {
+      <header class="cabecera">
+        <span class="empresa">{{ p.empresa.nombre }}</span>
+        <h1 class="concepto">{{ p.concepto }}</h1>
+        <p class="monto">{{ monto(p.monto, p.moneda) }}</p>
+        @if (p.expira_en && vista() === 'pagable') {
+          <p class="nota">Puedes pagar hasta el {{ fecha(p.expira_en) }}.</p>
+        }
+      </header>
+
+      @if (p.ambiente === 'pruebas') {
+        <p class="prueba">
+          <app-icono nombre="flask" />
+          Cobro de prueba{{ p.modo === 'simulado' ? ' simulado' : '' }}: no se mueve dinero real.
+        </p>
+      }
+
+      @switch (vista()) {
+        @case ('pagado') {
+          <div class="resultado resultado-ok" role="status">
+            <span class="sello"><app-icono nombre="check" /></span>
+            <h2>Pago recibido</h2>
+            <p>{{ p.empresa.nombre }} ya tiene tu pago. Puedes cerrar esta página.</p>
+          </div>
+        }
+        @case ('anulado') {
+          <div class="resultado">
+            <h2>Este cobro fue anulado</h2>
+            <p>Si crees que es un error, consulta con {{ p.empresa.nombre }}.</p>
+          </div>
+        }
+        @case ('vencido') {
+          <div class="resultado">
+            <h2>Este enlace venció</h2>
+            <p>Pide a {{ p.empresa.nombre }} un enlace nuevo para pagar.</p>
+          </div>
+        }
+        @case ('procesando') {
+          <div class="resultado" role="status">
+            <mat-spinner diameter="32" />
+            <h2>Estamos confirmando tu pago</h2>
+            <p>No cierres esta página ni vuelvas a pagar.</p>
+          </div>
+        }
+        @case ('desconocido') {
+          <div class="resultado" role="status">
+            <span class="sello sello-espera"><app-icono nombre="info" /></span>
+            <h2>Tu pago está en revisión</h2>
+            <p>
+              No pudimos confirmarlo con {{ nombrePasarela(p.intento?.pasarela) }}.
+              {{ p.empresa.nombre }} lo revisará. <strong>No vuelvas a pagar</strong> para evitar un
+              cobro doble.
+            </p>
+            <button mat-stroked-button type="button" (click)="cargar()">
+              <app-icono nombre="refrescar" />
+              Consultar de nuevo
+            </button>
+          </div>
+        }
+        @default {
+          @if (resultadoPrevio(); as previo) {
+            <app-aviso tono="error" class="aviso">{{ previo }}</app-aviso>
+          }
+          @if (mensaje(); as texto) {
+            <app-aviso tono="error" class="aviso">{{ texto }}</app-aviso>
+          }
+
+          @switch (fase()) {
+            @case ('elegir') {
+              @if (p.pasarelas.length) {
+                <form class="formulario" (submit)="$event.preventDefault(); continuar()" novalidate>
+                  <fieldset class="medios">
+                    <legend>¿Cómo quieres pagar?</legend>
+                    @for (m of p.pasarelas; track m.id) {
+                      <label class="medio" [class.elegido]="elegida() === m.id">
+                        <input
+                          type="radio"
+                          name="medio"
+                          [value]="m.id"
+                          [checked]="elegida() === m.id"
+                          (change)="elegir(m.id)"
+                        />
+                        <span class="medio-nombre">{{ m.nombre }}</span>
+                        <span class="medio-ayuda">
+                          {{ m.id === 'paypal' ? 'Con tu cuenta PayPal o tarjeta' : 'Tarjeta de crédito o débito' }}
+                        </span>
+                      </label>
+                    }
+                  </fieldset>
+
+                  <mat-form-field appearance="outline" hideRequiredMarker>
+                    <mat-label>Tu correo</mat-label>
+                    <input
+                      matInput
+                      type="email"
+                      [formControl]="correo"
+                      autocomplete="email"
+                      inputmode="email"
+                      autocapitalize="none"
+                      spellcheck="false"
+                      maxlength="190"
+                    />
+                    <mat-hint>Para enviarte la constancia del pago</mat-hint>
+                    @if (correo.hasError('required')) {
+                      <mat-error>Escribe tu correo</mat-error>
+                    } @else if (correo.hasError('email')) {
+                      <mat-error>El correo no es válido</mat-error>
+                    }
+                  </mat-form-field>
+
+                  <button mat-flat-button class="pagar" type="submit">
+                    Pagar {{ monto(p.monto, p.moneda) }}
+                  </button>
+                </form>
+              } @else {
+                <app-aviso>
+                  Este cobro no tiene medios de pago disponibles en este momento. Consulta con
+                  {{ p.empresa.nombre }}.
+                </app-aviso>
+              }
+            }
+            @case ('preparando') {
+              <div class="resultado" role="status">
+                <mat-spinner diameter="28" />
+                <p>Preparando el pago con {{ nombrePasarela(elegida()) }}</p>
+              </div>
+            }
+            @case ('confirmando') {
+              <div class="resultado" role="status">
+                <mat-spinner diameter="28" />
+                <h2>Confirmando tu pago</h2>
+                <p>No cierres esta página.</p>
+              </div>
+            }
+            @case ('pasarela') {
+              <div class="pasarela">
+                @if (activo()?.simulado; as sim) {
+                  <p class="nota">
+                    Modo simulado de {{ nombrePasarela(sim.pasarela) }}. Elige qué resultado quieres
+                    probar:
+                  </p>
+                  <div class="simulado">
+                    <button mat-flat-button type="button" (click)="simular('sim_aprobar')">Aprobar</button>
+                    <button mat-stroked-button type="button" (click)="simular('sim_rechazar')">Rechazar</button>
+                    <button mat-stroked-button type="button" (click)="simular('sim_error')">Error</button>
+                    <button mat-stroked-button type="button" (click)="simular('sim_sin_respuesta')">
+                      Sin respuesta
+                    </button>
+                  </div>
+                } @else if (paypalListo()) {
+                  <p class="nota">Continúa en PayPal para completar el pago.</p>
+                  <paypal-button class="boton-paypal" type="pay" (click)="pagarConPaypal()"></paypal-button>
+                } @else {
+                  <p class="nota">
+                    Completa los datos en el formulario de {{ nombrePasarela(activo()?.pasarela) }}.
+                  </p>
+                  <button mat-stroked-button type="button" (click)="reabrir()">Abrir el formulario de nuevo</button>
+                }
+                <button mat-button type="button" (click)="otroMedio()">
+                  <app-icono nombre="atras" />
+                  Elegir otro medio de pago
+                </button>
+              </div>
+            }
+          }
+        }
+      }
+    } @else {
+      <div class="resultado" role="status">
+        <mat-spinner diameter="28" />
+        <p>Cargando el cobro</p>
+      </div>
+    }
+  </main>
+
+  <p class="pie">
+    <app-icono nombre="escudo" />
+    Pago seguro. Los datos de tu tarjeta los recibe directamente la pasarela de pago.
+  </p>
+</div>

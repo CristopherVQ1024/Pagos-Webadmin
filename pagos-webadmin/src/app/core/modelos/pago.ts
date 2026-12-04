@@ -2,7 +2,22 @@ import { Ambiente } from './empresa';
 
 export type Moneda = 'PEN' | 'USD';
 export type EstadoPago = 'pendiente' | 'pagado' | 'fallido' | 'anulado';
-export type EstadoIntento = 'iniciado' | 'procesando' | 'aprobado' | 'rechazado' | 'desconocido' | 'requiere_accion';
+export type EstadoIntento =
+  | 'iniciado'
+  | 'procesando'
+  | 'aprobado'
+  | 'rechazado'
+  | 'error'
+  | 'desconocido'
+  | 'cancelado'
+  | 'devuelto';
+
+export interface FiltrosPagos {
+  estado?: EstadoPago;
+  buscar?: string;
+  antes_de?: number;
+  limit?: number;
+}
 
 export interface PagoLista {
   id: number;

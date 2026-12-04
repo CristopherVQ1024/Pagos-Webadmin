@@ -1,0 +1,125 @@
+:host {
+  display: block;
+  max-width: 760px;
+}
+
+.volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 16px;
+  color: var(--c-tinta-suave);
+  font-weight: 550;
+  text-decoration: none;
+
+  &:hover {
+    color: var(--c-tinta);
+  }
+}
+
+.cabecera {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 24px;
+
+  h1 {
+    font-size: clamp(1.625rem, 1.3rem + 1.2vw, 2.125rem);
+  }
+
+  p {
+    color: var(--c-tinta-suave);
+  }
+}
+
+.tarjeta {
+  padding: 24px;
+  border-radius: var(--r-l);
+  background: var(--c-superficie);
+  box-shadow: var(--e-1);
+}
+
+.form-cobro {
+  display: grid;
+  gap: 28px;
+
+  mat-form-field {
+    width: 100%;
+  }
+}
+
+.bloque {
+  display: grid;
+  gap: 8px;
+
+  h2 {
+    margin-bottom: 8px;
+    font-size: 1.125rem;
+  }
+}
+
+.monto-fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 16px;
+
+  .moneda {
+    margin-top: 4px;
+  }
+
+  .monto {
+    flex: 1 1 220px;
+  }
+}
+
+.dos-columnas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 0 16px;
+}
+
+.pasarelas {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    margin-bottom: 4px;
+    padding: 0;
+    font-weight: 600;
+  }
+}
+
+.minimo {
+  margin-left: 6px;
+  color: var(--c-tinta-suave);
+  font-size: 0.875rem;
+}
+
+.nota {
+  color: var(--c-tinta-suave);
+  font-size: 0.875rem;
+}
+
+.botones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+
+  button {
+    --mat-button-filled-container-height: 44px;
+  }
+}
+
+@media (max-width: 600px) {
+  .tarjeta {
+    padding: 20px 16px;
+  }
+
+  .botones > * {
+    flex: 1 1 auto;
+  }
+}

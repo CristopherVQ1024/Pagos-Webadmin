@@ -27,7 +27,7 @@ espera('cobro inexistente 404', 404, $publico(bin2hex(random_bytes(12))));
 espera('codigo mal formado 404', 404, http('GET', '/publico/pagos/ABC', ip: ipNueva()));
 espera('la consulta publica no pide token pero la del panel si', 401, http('GET', "/pagos/{$p['id']}"));
 
-foreach (['sin cuerpo' => [], 'pasarela inexistente' => ['pasarela' => 'paypal', 'correo' => 'a@b.com'], 'pasarela como arreglo' => ['pasarela' => ['culqi'], 'correo' => 'a@b.com'], 'sin correo' => ['pasarela' => 'culqi'], 'correo invalido' => ['pasarela' => 'culqi', 'correo' => 'x']] as $nombre => $cuerpo) {
+foreach (['sin cuerpo' => [], 'pasarela inexistente' => ['pasarela' => 'mercadopago', 'correo' => 'a@b.com'], 'pasarela como arreglo' => ['pasarela' => ['culqi'], 'correo' => 'a@b.com'], 'sin correo' => ['pasarela' => 'culqi'], 'correo invalido' => ['pasarela' => 'culqi', 'correo' => 'x']] as $nombre => $cuerpo) {
     espera("intento $nombre 422", 422, http('POST', "/publico/pagos/{$p['codigo']}/intentos", datos: $cuerpo, ip: ipNueva()));
 }
 espera('intento sobre cobro inexistente 404', 404, http('POST', '/publico/pagos/' . bin2hex(random_bytes(12)) . '/intentos', datos: ['pasarela' => 'culqi', 'correo' => 'a@b.com'], ip: ipNueva()));

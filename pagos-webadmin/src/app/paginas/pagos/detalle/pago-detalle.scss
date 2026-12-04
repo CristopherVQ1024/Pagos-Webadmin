@@ -1,0 +1,217 @@
+:host {
+  display: grid;
+  gap: 20px;
+  max-width: 860px;
+}
+
+.volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  color: var(--c-tinta-suave);
+  font-weight: 550;
+  text-decoration: none;
+
+  &:hover {
+    color: var(--c-tinta);
+  }
+}
+
+.estado-pagina {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+.cargando {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--c-tinta-suave);
+}
+
+.cabecera {
+  display: grid;
+  gap: 6px;
+}
+
+.titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+
+  h1 {
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+    overflow-wrap: anywhere;
+  }
+}
+
+.monto {
+  font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.375rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.aviso {
+  display: flex;
+}
+
+.revisar {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+.tarjeta {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: 22px 24px;
+  border-radius: var(--r-l);
+  background: var(--c-superficie);
+  box-shadow: var(--e-1);
+
+  h2 {
+    font-size: 1.125rem;
+  }
+}
+
+.copiable {
+  display: grid;
+  gap: 12px;
+}
+
+.url {
+  display: block;
+  padding: 12px 14px;
+  border-radius: var(--r-m);
+  background: var(--c-papel);
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+
+  app-icono {
+    --icono: 18px;
+  }
+}
+
+.datos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 14px 24px;
+  margin: 0;
+
+  dt {
+    color: var(--c-tinta-suave);
+    font-size: 0.8125rem;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 550;
+    overflow-wrap: anywhere;
+  }
+}
+
+.intentos {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.intento {
+  display: grid;
+  gap: 4px;
+  padding-block: 12px;
+
+  & + & {
+    border-top: 1px solid var(--c-linea);
+  }
+
+  &:first-child {
+    padding-top: 0;
+  }
+}
+
+.intento-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.meta,
+.nota {
+  color: var(--c-tinta-suave);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.marca {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--c-papel-hondo);
+  color: var(--c-tinta-suave);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.marca-pagado,
+.intento-aprobado {
+  background: var(--c-primario-suave);
+  color: var(--c-primario-hondo);
+}
+
+.marca-pendiente,
+.intento-procesando,
+.intento-desconocido,
+.intento-iniciado {
+  background: var(--c-ambar-suave);
+  color: var(--c-ambar);
+}
+
+.marca-fallido,
+.intento-rechazado,
+.intento-error {
+  background: var(--c-error-suave);
+  color: #5c0e09;
+}
+
+.confirmar {
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--r-m);
+  background: var(--c-error-suave);
+  color: #5c0e09;
+}
+
+.peligro {
+  --mat-button-filled-container-color: var(--c-error);
+  --mat-button-filled-label-text-color: #fff;
+}
+
+.peligro-texto {
+  --mat-button-text-label-text-color: var(--c-error);
+}
+
+@media (max-width: 600px) {
+  .tarjeta {
+    padding: 18px 16px;
+  }
+
+  .acciones > * {
+    flex: 1 1 auto;
+  }
+}
