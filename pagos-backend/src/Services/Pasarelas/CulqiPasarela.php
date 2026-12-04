@@ -71,9 +71,12 @@ final class CulqiPasarela implements Pasarela
             ],
             'webhook' => [
                 'pasos' => [
-                    'En el panel de Culqi ve a Eventos y luego a Webhooks.',
-                    'Elige Añadir y pega la dirección que aparece arriba.',
-                    'Marca los eventos de cargos y guarda.',
+                    'Entra a CulqiPanel con el comercio de CulqiOnline, no con el de CulqiLink.',
+                    'En el menú de la izquierda abre Desarrollo y luego Webhooks.',
+                    'Pulsa Crear Webhook y elige el producto CulqiOnline.',
+                    'Elige el recurso charge, la acción creation y el resultado succeeded.',
+                    'Pega la dirección que aparece arriba en URL, deja Activar autenticación apagado y pulsa Crear.',
+                    'Crea un segundo webhook igual, pero con el resultado failed.',
                 ],
                 'eventos' => ['charge.creation.succeeded', 'charge.creation.failed'],
             ],

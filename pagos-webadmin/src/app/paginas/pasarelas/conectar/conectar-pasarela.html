@@ -219,7 +219,7 @@
                 </ol>
               }
               @if (guia.eventos.length) {
-                <p class="ayuda-paso">Eventos que conviene marcar:</p>
+                <p class="ayuda-paso">Eventos que debe avisar {{ pasarela.nombre }}:</p>
                 <ul class="eventos">
                   @for (evento of guia.eventos; track evento) {
                     <li>{{ evento }}</li>
