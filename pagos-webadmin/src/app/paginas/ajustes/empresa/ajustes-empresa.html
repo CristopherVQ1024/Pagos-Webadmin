@@ -1,0 +1,100 @@
+@if (empresa(); as e) {
+  <div class="seccion-cabecera">
+    <div>
+      <h2>Empresa</h2>
+      <p>El nombre lo ven tus clientes en la página de pago.</p>
+    </div>
+  </div>
+
+  @if (error(); as mensaje) {
+    <app-aviso tono="error">{{ mensaje }}</app-aviso>
+  }
+
+  <form [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
+    <div class="campos">
+      <mat-form-field appearance="outline" hideRequiredMarker>
+        <mat-label>Nombre de la empresa</mat-label>
+        <input matInput formControlName="nombre" maxlength="150" autocomplete="organization" />
+        @if (formulario.controls.nombre.hasError('required')) {
+          <mat-error>Escribe el nombre de tu empresa</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>RUC (opcional)</mat-label>
+        <input matInput formControlName="ruc" inputmode="numeric" maxlength="11" />
+        @if (formulario.controls.ruc.hasError('pattern')) {
+          <mat-error>El RUC tiene 11 dígitos</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Correo de contacto (opcional)</mat-label>
+        <input matInput type="email" formControlName="correo" maxlength="190" autocomplete="email" />
+        @if (formulario.controls.correo.hasError('email')) {
+          <mat-error>El correo no es válido</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    @if (esAdmin()) {
+      <div class="acciones">
+        <button mat-flat-button type="submit" [disabled]="guardando() || formulario.pristine">Guardar cambios</button>
+        @if (guardado()) {
+          <span class="guardado" role="status"><app-icono nombre="check" /> Guardado</span>
+        }
+      </div>
+    }
+  </form>
+
+  <dl class="datos">
+    <div>
+      <dt>Dirección de tus enlaces</dt>
+      <dd>/pagar/{{ e.slug }}/…</dd>
+    </div>
+  </dl>
+
+  <div class="seccion-cabecera separada">
+    <div>
+      <h2>Ambiente</h2>
+      <p>
+        @if (e.ambiente === 'pruebas') {
+          Estás en pruebas: los cobros nuevos usan las llaves de pruebas y no mueven dinero real.
+        } @else {
+          Estás en producción: los cobros nuevos usan las llaves de producción y cobran de verdad.
+        }
+        Los cobros ya creados se quedan en su ambiente.
+      </p>
+    </div>
+    @if (esAdmin() && !cambiandoA()) {
+      <button mat-stroked-button type="button" (click)="pedirAmbiente()">
+        Pasar a {{ nombresAmbiente[otroAmbiente()].toLowerCase() }}
+      </button>
+    }
+  </div>
+
+  @if (cambiandoA(); as destino) {
+    <div class="confirmar" role="alertdialog" aria-label="Cambiar de ambiente">
+      <p>
+        @if (destino === 'produccion') {
+          <strong>Desde ahora los cobros nuevos serán con dinero real.</strong> Necesitas una pasarela
+          conectada con sus llaves de producción.
+        } @else {
+          Los cobros nuevos serán de prueba y tus clientes no podrán pagar de verdad con ellos.
+        }
+      </p>
+      @if (errorAmbiente(); as mensaje) {
+        <app-aviso tono="error">
+          {{ mensaje }}
+          @if (faltaPasarela()) {
+            <a routerLink="/pasarelas">Ir a Pasarelas</a>
+          }
+        </app-aviso>
+      }
+      <div class="acciones">
+        <button mat-flat-button type="button" [disabled]="guardando()" (click)="confirmarAmbiente()">
+          Sí, pasar a {{ nombresAmbiente[destino].toLowerCase() }}
+        </button>
+        <button mat-button type="button" (click)="cambiandoA.set(null)">Cancelar</button>
+      </div>
+    </div>
+  }
+}

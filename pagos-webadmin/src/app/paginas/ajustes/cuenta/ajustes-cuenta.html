@@ -1,0 +1,54 @@
+<div class="seccion-cabecera">
+  <div>
+    <h2>Mi cuenta</h2>
+    @if (usuario(); as u) {
+      <p>{{ u.nombre }} · {{ u.correo }} · {{ u.rol === 'admin' ? 'Administrador' : 'Operador' }}</p>
+    }
+  </div>
+  <button mat-stroked-button type="button" (click)="auth.salir()">
+    <app-icono nombre="salir" />
+    Cerrar sesión
+  </button>
+</div>
+
+<form [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
+  <h3 class="subtitulo">Cambiar clave</h3>
+  @if (error(); as mensaje) {
+    <app-aviso tono="error">{{ mensaje }}</app-aviso>
+  }
+  <div class="campos">
+    <mat-form-field appearance="outline" hideRequiredMarker>
+      <mat-label>Clave actual</mat-label>
+      <input matInput type="password" formControlName="actual" autocomplete="current-password" />
+      @if (formulario.controls.actual.hasError('required')) {
+        <mat-error>Escribe tu clave actual</mat-error>
+      }
+    </mat-form-field>
+    <mat-form-field appearance="outline" hideRequiredMarker>
+      <mat-label>Clave nueva</mat-label>
+      <input matInput type="password" formControlName="nueva" maxlength="72" autocomplete="new-password" />
+      <mat-hint>Mínimo 10 caracteres</mat-hint>
+      @if (formulario.controls.nueva.hasError('required')) {
+        <mat-error>Escribe la clave nueva</mat-error>
+      } @else if (formulario.controls.nueva.hasError('minlength')) {
+        <mat-error>Mínimo 10 caracteres</mat-error>
+      }
+    </mat-form-field>
+    <mat-form-field appearance="outline" hideRequiredMarker>
+      <mat-label>Repite la clave nueva</mat-label>
+      <input matInput type="password" formControlName="repetir" maxlength="72" autocomplete="new-password" />
+      @if (formulario.controls.repetir.hasError('required')) {
+        <mat-error>Repite la clave nueva</mat-error>
+      }
+    </mat-form-field>
+  </div>
+  @if (formulario.hasError('distintas') && formulario.controls.repetir.touched) {
+    <p class="nota error-texto" role="alert">Las claves nuevas no coinciden.</p>
+  }
+  <div class="acciones">
+    <button mat-flat-button type="submit" [disabled]="guardando()">Cambiar clave</button>
+    @if (guardado()) {
+      <span class="guardado" role="status"><app-icono nombre="check" /> Clave cambiada</span>
+    }
+  </div>
+</form>

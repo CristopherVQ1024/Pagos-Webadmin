@@ -1,0 +1,171 @@
+<header class="cabecera">
+  <div class="cabecera-texto">
+    <p class="saludo">{{ saludo() }}</p>
+    <h1>Tablero</h1>
+    @if (empresa(); as e) {
+      <p>
+        Lo que cobró {{ e.nombre }} en
+        {{ e.ambiente === 'pruebas' ? 'el ambiente de pruebas, sin dinero real' : 'producción' }}.
+      </p>
+    }
+  </div>
+  <a mat-flat-button class="nuevo" routerLink="/pagos/nuevo">
+    <app-icono nombre="enlace" />
+    Nuevo cobro
+  </a>
+</header>
+
+@if (error(); as mensaje) {
+  <div class="error-carga">
+    <app-aviso tono="error">{{ mensaje }}</app-aviso>
+    <button mat-stroked-button type="button" (click)="cargar()">Reintentar</button>
+  </div>
+}
+
+@if (resumen(); as r) {
+  @if (sinCobros()) {
+    <section class="tarjeta inicio">
+      <h2>Empieza a cobrar</h2>
+      <ol class="pasos">
+        <li>
+          <span class="paso-numero">1</span>
+          <div>
+            <strong>Conecta una pasarela</strong>
+            <p>Culqi, Niubiz o PayPal, con las llaves que te dio cada una.</p>
+            <a mat-stroked-button routerLink="/pasarelas">Ir a Pasarelas</a>
+          </div>
+        </li>
+        <li>
+          <span class="paso-numero">2</span>
+          <div>
+            <strong>Crea tu primer cobro</strong>
+            <p>Obtienes un enlace para enviar a tu cliente por WhatsApp o correo.</p>
+            <a mat-flat-button routerLink="/pagos/nuevo">Nuevo cobro</a>
+          </div>
+        </li>
+        <li>
+          <span class="paso-numero">3</span>
+          <div>
+            <strong>Sigue los pagos aquí</strong>
+            <p>Verás lo cobrado, lo pendiente y lo que necesita revisión.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+  } @else {
+    <div class="periodos" role="group" aria-label="Periodo">
+      @for (p of periodos; track p.valor) {
+        <button
+          type="button"
+          class="chip"
+          [class.activo]="periodo() === p.valor"
+          [attr.aria-pressed]="periodo() === p.valor"
+          (click)="elegir(p.valor)"
+        >
+          {{ p.etiqueta }}
+        </button>
+      }
+    </div>
+
+    <section class="indicadores" [class.atenuada]="cargando()" aria-label="Resumen del periodo">
+      <article class="indicador destacado">
+        <h2>Cobrado</h2>
+        @for (m of montos(r.cobrado); track m) {
+          <p class="valor">{{ m }}</p>
+        }
+        <p class="pie">{{ cantidad(r.por_estado.pagado, 'cobro pagado', 'cobros pagados') }}</p>
+      </article>
+
+      <article class="indicador">
+        <h2>Por cobrar</h2>
+        @for (m of montos(r.por_estado.pendiente); track m) {
+          <p class="valor">{{ m }}</p>
+        }
+        <p class="pie">{{ cantidad(r.por_estado.pendiente, 'enlace pendiente', 'enlaces pendientes') }}</p>
+      </article>
+
+      <article class="indicador">
+        <h2>Fallidos</h2>
+        <p class="valor">{{ r.por_estado.fallido.cantidad }}</p>
+        <p class="pie">Pagos rechazados que el cliente puede reintentar</p>
+      </article>
+
+      <article class="indicador" [class.alerta]="r.revisar > 0">
+        <h2>Por revisar</h2>
+        <p class="valor">{{ r.revisar }}</p>
+        <p class="pie">
+          @if (r.revisar > 0) {
+            Pagos sin confirmar. Revísalos en el panel de la pasarela.
+          } @else {
+            Todo en orden
+          }
+        </p>
+      </article>
+    </section>
+
+    <div class="columnas">
+      <section class="tarjeta">
+        <div class="tarjeta-cabecera">
+          <h2>Últimos cobros</h2>
+          <a routerLink="/pagos">Ver todos</a>
+        </div>
+        <ul class="lista">
+          @for (p of r.ultimos; track p.id) {
+            <li>
+              <a class="fila" [routerLink]="['/pagos', p.id]">
+                <span class="principal">
+                  <span class="concepto">{{ p.concepto }}</span>
+                  <span class="meta">{{ fecha(p.creado_en) }}@if (p.cliente_nombre) { · {{ p.cliente_nombre }} }</span>
+                </span>
+                <span class="lado">
+                  <span class="monto">{{ monto(p.monto, p.moneda) }}</span>
+                  @if (p.revisar) {
+                    <span class="marca marca-fallido">Revisar</span>
+                  } @else if (p.vencido) {
+                    <span class="marca">Vencido</span>
+                  } @else {
+                    <span class="marca" [class]="'marca marca-' + p.estado">{{ nombresEstado[p.estado] }}</span>
+                  }
+                </span>
+              </a>
+            </li>
+          }
+        </ul>
+      </section>
+
+      <section class="tarjeta">
+        <div class="tarjeta-cabecera">
+          <h2>Cobrado por pasarela</h2>
+        </div>
+        @if (r.por_pasarela.length) {
+          <ul class="lista pasarelas">
+            @for (p of r.por_pasarela; track p.pasarela) {
+              <li class="fila">
+                <span class="principal">
+                  <span class="concepto">{{ nombrePasarela(p.pasarela) }}</span>
+                  <span class="meta">{{ cantidad(p, 'pago', 'pagos') }}</span>
+                </span>
+                <span class="lado">
+                  @for (m of montos(p); track m) {
+                    <span class="monto">{{ m }}</span>
+                  }
+                </span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="vacio">Todavía no hay pagos en este periodo.</p>
+        }
+      </section>
+    </div>
+
+    @if (totalCobros() === 0) {
+      <p class="nota">No hay cobros creados en este periodo.</p>
+    }
+  }
+} @else if (cargando()) {
+  <p class="cargando" role="status">
+    <mat-spinner diameter="22" />
+    Cargando el tablero
+  </p>
+}

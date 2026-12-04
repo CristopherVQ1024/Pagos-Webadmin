@@ -114,6 +114,10 @@ export class AuthService {
     if (!this.iniciando) this.router.navigateByUrl('/ingreso').catch(() => location.assign('/ingreso'));
   }
 
+  async cambiarClave(actual: string, nueva: string): Promise<void> {
+    await firstValueFrom(this.http.put(`${environment.apiUrl}/auth/clave`, { actual, nueva }));
+  }
+
   cerrarAviso(): void {
     this.aviso.set(null);
     sessionStorage.removeItem(CLAVE_AVISO);

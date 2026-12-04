@@ -29,11 +29,7 @@ export const routes: Routes = [
       {
         path: 'tablero',
         title: 'Tablero',
-        data: {
-          titulo: 'Tablero',
-          descripcion: 'Aquí verás lo cobrado, los pendientes y los últimos cobros de tu empresa.',
-        },
-        loadComponent: () => import('./paginas/pendiente/pendiente').then((m) => m.Pendiente),
+        loadComponent: () => import('./paginas/tablero/tablero').then((m) => m.Tablero),
       },
       {
         path: 'pagos',
@@ -79,12 +75,7 @@ export const routes: Routes = [
       {
         path: 'ajustes',
         title: 'Ajustes',
-        data: {
-          titulo: 'Ajustes',
-          descripcion:
-            'Aquí editarás los datos de tu empresa, el ambiente, los usuarios y tu cuenta.',
-        },
-        loadComponent: () => import('./paginas/pendiente/pendiente').then((m) => m.Pendiente),
+        loadComponent: () => import('./paginas/ajustes/ajustes').then((m) => m.Ajustes),
       },
     ],
   },

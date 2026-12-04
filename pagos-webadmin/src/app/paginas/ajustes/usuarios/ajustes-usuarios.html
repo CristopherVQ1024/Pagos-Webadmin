@@ -1,0 +1,150 @@
+<div class="seccion-cabecera">
+  <div>
+    <h2>Usuarios</h2>
+    <p>
+      Los administradores pueden cambiar la empresa, las pasarelas y los usuarios. Los operadores solo
+      crean y siguen cobros.
+    </p>
+  </div>
+  @if (!agregando()) {
+    <button mat-stroked-button type="button" (click)="abrir()">
+      <app-icono nombre="usuario" />
+      Agregar usuario
+    </button>
+  }
+</div>
+
+@if (error(); as mensaje) {
+  <app-aviso tono="error">{{ mensaje }}</app-aviso>
+}
+
+@if (agregando()) {
+  <form class="nuevo" [formGroup]="formulario" (ngSubmit)="crear()" novalidate>
+    <h3>Nuevo usuario</h3>
+    <div class="campos">
+      <mat-form-field appearance="outline" hideRequiredMarker>
+        <mat-label>Nombre</mat-label>
+        <input matInput formControlName="nombre" maxlength="150" autocomplete="off" />
+        @if (formulario.controls.nombre.hasError('required')) {
+          <mat-error>Escribe su nombre</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field appearance="outline" hideRequiredMarker>
+        <mat-label>Correo</mat-label>
+        <input matInput type="email" formControlName="correo" maxlength="190" autocomplete="off" />
+        @if (formulario.controls.correo.hasError('required')) {
+          <mat-error>Escribe su correo</mat-error>
+        } @else if (formulario.controls.correo.hasError('email')) {
+          <mat-error>El correo no es válido</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Rol</mat-label>
+        <mat-select formControlName="rol">
+          @for (r of roles; track r) {
+            <mat-option [value]="r">{{ nombresRol[r] }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline" hideRequiredMarker>
+        <mat-label>Clave inicial</mat-label>
+        <input matInput [type]="verClave() ? 'text' : 'password'" formControlName="clave" maxlength="72" autocomplete="new-password" />
+        <button
+          matSuffix
+          mat-icon-button
+          type="button"
+          [attr.aria-label]="verClave() ? 'Ocultar la clave' : 'Mostrar la clave'"
+          (click)="verClave.set(!verClave())"
+        >
+          <app-icono nombre="ojo" />
+        </button>
+        <mat-hint>Mínimo 10 caracteres. Compártela por un medio seguro.</mat-hint>
+        @if (formulario.controls.clave.hasError('required')) {
+          <mat-error>Escribe una clave</mat-error>
+        } @else if (formulario.controls.clave.hasError('minlength')) {
+          <mat-error>Mínimo 10 caracteres</mat-error>
+        }
+      </mat-form-field>
+    </div>
+    <div class="acciones">
+      <button mat-flat-button type="submit" [disabled]="ocupado() === 'nuevo'">Crear usuario</button>
+      <button mat-button type="button" (click)="agregando.set(false)">Cancelar</button>
+    </div>
+  </form>
+}
+
+@if (errorCarga(); as mensaje) {
+  <app-aviso tono="error">{{ mensaje }}</app-aviso>
+  <div class="acciones">
+    <button mat-stroked-button type="button" (click)="cargar()">Reintentar</button>
+  </div>
+} @else if (usuarios(); as lista) {
+  <ul class="lista">
+    @for (u of lista; track u.id) {
+      <li class="usuario" [class.inactivo]="!u.activo">
+        <span class="avatar" aria-hidden="true">{{ iniciales(u.nombre) }}</span>
+        <span class="datos-usuario">
+          <span class="nombre">
+            {{ u.nombre }}
+            @if (u.id === yo()?.id) {
+              <span class="etiqueta">Tú</span>
+            }
+            @if (!u.activo) {
+              <span class="etiqueta">Desactivado</span>
+            }
+          </span>
+          <span class="meta">
+            {{ u.correo }}
+            @if (u.ultimo_acceso) {
+              · Último ingreso {{ fecha(u.ultimo_acceso) }}
+            } @else {
+              · Aún no ingresa
+            }
+          </span>
+        </span>
+
+        <span class="controles">
+          @if (u.activo && u.id !== yo()?.id) {
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="rol">
+              <mat-select
+                [value]="u.rol"
+                [disabled]="ocupado() !== null"
+                [aria-label]="'Rol de ' + u.nombre"
+                (selectionChange)="cambiarRol(u, $event.value)"
+              >
+                @for (r of roles; track r) {
+                  <mat-option [value]="r">{{ nombresRol[r] }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <button
+              mat-icon-button
+              type="button"
+              class="quitar"
+              [attr.aria-label]="'Desactivar a ' + u.nombre"
+              (click)="desactivando.set(u.id)"
+            >
+              <app-icono nombre="papelera" />
+            </button>
+          } @else {
+            <span class="rol-texto">{{ nombresRol[u.rol] }}</span>
+          }
+        </span>
+
+        @if (desactivando() === u.id) {
+          <div class="confirmar" role="alertdialog" [attr.aria-label]="'Desactivar a ' + u.nombre">
+            <p>{{ u.nombre }} ya no podrá entrar al panel y su sesión se cerrará de inmediato.</p>
+            <div class="acciones">
+              <button mat-flat-button type="button" class="peligro" [disabled]="ocupado() === u.id" (click)="desactivar(u)">
+                Sí, desactivar
+              </button>
+              <button mat-button type="button" (click)="desactivando.set(null)">Cancelar</button>
+            </div>
+          </div>
+        }
+      </li>
+    }
+  </ul>
+} @else {
+  <p class="nota" role="status"><mat-spinner diameter="18" /> Cargando usuarios</p>
+}
