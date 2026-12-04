@@ -1,0 +1,71 @@
+<div class="shell">
+  <aside class="lateral">
+    <div class="identidad">
+      <a class="marca" routerLink="/" aria-label="Pagos, ir al tablero">
+        <svg class="marca-logo" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="9" />
+          <path d="M9 21.5V10.5h6.2a3.6 3.6 0 0 1 0 7.2H12" />
+          <circle cx="21.8" cy="21.5" r="1.9" />
+        </svg>
+        <span class="marca-texto">Pagos</span>
+      </a>
+
+      @if (auth.empresa(); as empresa) {
+        <div class="empresa">
+          <span class="empresa-nombre" [title]="empresa.nombre">{{ empresa.nombre }}</span>
+          <span class="ambiente" [class.ambiente-pruebas]="enPruebas()">
+            <app-icono [nombre]="enPruebas() ? 'flask' : 'escudo'" />
+            <span class="solo-lectores">Ambiente </span>{{ enPruebas() ? 'Pruebas' : 'Producción' }}
+          </span>
+        </div>
+      }
+    </div>
+
+    <nav class="nav" aria-label="Secciones">
+      @for (enlace of enlaces; track enlace.ruta) {
+        <a class="nav-enlace" [routerLink]="enlace.ruta" routerLinkActive="activo" ariaCurrentWhenActive="page">
+          <span class="nav-icono"><app-icono [nombre]="enlace.icono" /></span>
+          <span class="nav-texto">{{ enlace.etiqueta }}</span>
+        </a>
+      }
+    </nav>
+
+    @if (auth.usuario(); as usuario) {
+      <div class="usuario">
+        <button
+          type="button"
+          class="usuario-boton"
+          [matMenuTriggerFor]="menuUsuario"
+          [attr.aria-label]="'Cuenta de ' + usuario.nombre"
+        >
+          <span class="avatar" aria-hidden="true">{{ iniciales() }}</span>
+          <span class="usuario-datos">
+            <span class="usuario-nombre">{{ usuario.nombre }}</span>
+            <span class="usuario-rol">{{ usuario.rol === 'admin' ? 'Administrador' : 'Operador' }}</span>
+          </span>
+          <app-icono class="usuario-chevron" nombre="chevron" />
+        </button>
+
+        <mat-menu #menuUsuario="matMenu" xPosition="before" class="menu-usuario">
+          <div class="menu-cabecera">
+            <span class="menu-correo" [title]="usuario.correo">{{ usuario.correo }}</span>
+          </div>
+          <a mat-menu-item routerLink="/ajustes">
+            <app-icono nombre="usuario" />
+            <span>Mi cuenta</span>
+          </a>
+          <button mat-menu-item type="button" (click)="auth.salir()">
+            <app-icono nombre="salir" />
+            <span>Cerrar sesión</span>
+          </button>
+        </mat-menu>
+      </div>
+    }
+  </aside>
+
+  <main class="contenido">
+    <div class="page-width">
+      <router-outlet />
+    </div>
+  </main>
+</div>

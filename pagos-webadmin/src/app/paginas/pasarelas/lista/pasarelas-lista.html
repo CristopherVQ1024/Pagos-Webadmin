@@ -1,0 +1,207 @@
+<header class="cabecera">
+  <h1>Pasarelas</h1>
+  <p>
+    Conecta las llaves de tu cuenta en cada pasarela para cobrar con tarjeta. Las llaves se guardan
+    cifradas y nunca se vuelven a mostrar completas.
+  </p>
+</header>
+
+@if (modo() === 'simulado') {
+  <app-aviso class="aviso">
+    Modo simulado. Las pasarelas no se contactan de verdad y no se mueve dinero. Sirve para probar
+    todo el recorrido.
+  </app-aviso>
+}
+
+@if (!esAdmin()) {
+  <app-aviso class="aviso"
+    >Solo un administrador de tu empresa puede conectar o desconectar pasarelas.</app-aviso
+  >
+}
+
+@if (errorCarga(); as error) {
+  <div class="aviso error-carga">
+    <app-aviso tono="error">{{ error }}</app-aviso>
+    <button mat-stroked-button type="button" (click)="cargar()">Reintentar</button>
+  </div>
+}
+
+@if (cargada()) {
+  <div class="tarjetas">
+    @for (t of tarjetas(); track t.info.id) {
+      <section class="pasarela" [attr.aria-labelledby]="'pasarela-' + t.info.id">
+        <header class="pasarela-cabecera">
+          <span class="ficha" aria-hidden="true">{{ t.iniciales }}</span>
+          <div class="pasarela-titulo">
+            <h2 [id]="'pasarela-' + t.info.id">{{ t.info.nombre }}</h2>
+            <p class="meta">
+              Cobro mínimo {{ t.minimos }}.
+              @if (t.info.capacidades.devolucion) {
+                Las devoluciones se hacen desde este portal.
+              } @else {
+                Las devoluciones se hacen en el panel de {{ t.info.nombre }}.
+              }
+            </p>
+          </div>
+        </header>
+
+        <ul class="filas">
+          @for (fila of t.filas; track fila.clave) {
+            <li class="fila">
+              <div class="fila-cabecera">
+                <h3>
+                  <app-icono [nombre]="fila.ambiente === 'pruebas' ? 'flask' : 'escudo'" />
+                  {{ fila.nombre }}
+                </h3>
+                <span class="estado" [class]="'estado estado-' + fila.estado">
+                  @switch (fila.estado) {
+                    @case ('conectada') {
+                      <app-icono nombre="check" /> Conectada
+                    }
+                    @case ('invalida') {
+                      <app-icono nombre="alerta" /> Llaves con problemas
+                    }
+                    @default {
+                      Sin conectar
+                    }
+                  }
+                </span>
+                @if (ambienteEmpresa() === fila.ambiente) {
+                  <span class="en-uso">Ambiente en uso</span>
+                }
+                @if (esAdmin() && fila.estado === 'conectada' && fila.conexion) {
+                  <mat-slide-toggle
+                    class="interruptor"
+                    [checked]="fila.conexion.activa"
+                    [disabled]="ocupado() === fila.clave"
+                    (change)="activar(fila, t.info.id, $event)"
+                  >
+                    Recibir cobros
+                  </mat-slide-toggle>
+                }
+              </div>
+
+              @if (fila.conexion; as conexion) {
+                @if (fila.estado === 'invalida') {
+                  <app-aviso tono="error">
+                    {{
+                      conexion.validacion_detalle ?? 'La pasarela no aceptó las llaves guardadas.'
+                    }}
+                  </app-aviso>
+                }
+
+                <dl class="detalles">
+                  @for (d of fila.detalles; track d.etiqueta) {
+                    <div class="detalle">
+                      <dt>{{ d.etiqueta }}</dt>
+                      <dd [class.enmascarado]="d.secreto">{{ d.valor }}</dd>
+                    </div>
+                  }
+                </dl>
+
+                <p class="meta">
+                  @if (fila.monedas) {
+                    Cobra en {{ fila.monedas }}.
+                  }
+                  @if (fila.validada) {
+                    Validada el {{ fila.validada }}.
+                  }
+                </p>
+              } @else {
+                <p class="meta">Aún no hay llaves de {{ t.info.nombre }} para este ambiente.</p>
+              }
+
+              @if (mensajes()[fila.clave]; as mensaje) {
+                <app-aviso tono="error">{{ mensaje }}</app-aviso>
+              }
+
+              @if (esAdmin()) {
+                @if (confirmando() === fila.clave) {
+                  <div
+                    class="confirmar"
+                    role="alertdialog"
+                    [attr.aria-label]="'Desconectar ' + t.info.nombre"
+                  >
+                    <p>
+                      Se borrará la llave secreta de {{ t.info.nombre }} en {{ fila.nombre }}. No
+                      podrás cobrar con ella hasta conectarla de nuevo.
+                    </p>
+                    <div class="acciones">
+                      <button
+                        mat-flat-button
+                        type="button"
+                        class="peligro"
+                        [disabled]="ocupado() === fila.clave"
+                        (click)="desconectar(fila, t.info.id)"
+                      >
+                        Sí, desconectar
+                      </button>
+                      <button mat-button type="button" (click)="cancelarConfirmacion()">
+                        Cancelar
+                      </button>
+                    </div>
+                  </div>
+                } @else {
+                  <div class="acciones">
+                    @if (fila.estado === 'desconectada') {
+                      <a
+                        mat-flat-button
+                        [routerLink]="['/pasarelas', t.info.id, 'conectar']"
+                        [queryParams]="{ ambiente: fila.ambiente }"
+                      >
+                        <app-icono nombre="llave" />
+                        Conectar
+                      </a>
+                    } @else {
+                      <a
+                        mat-stroked-button
+                        [routerLink]="['/pasarelas', t.info.id, 'conectar']"
+                        [queryParams]="{ ambiente: fila.ambiente }"
+                      >
+                        <app-icono nombre="llave" />
+                        {{ fila.estado === 'invalida' ? 'Corregir llaves' : 'Cambiar llaves' }}
+                      </a>
+                      <button
+                        mat-button
+                        type="button"
+                        [disabled]="ocupado() === fila.clave"
+                        (click)="validar(fila, t.info.id)"
+                      >
+                        @if (ocupado() === fila.clave) {
+                          <mat-spinner diameter="18" />
+                        } @else {
+                          <app-icono nombre="refrescar" />
+                        }
+                        Validar de nuevo
+                      </button>
+                      <button
+                        mat-button
+                        type="button"
+                        class="peligro-texto"
+                        (click)="pedirConfirmacion(fila)"
+                      >
+                        <app-icono nombre="papelera" />
+                        Desconectar
+                      </button>
+                    }
+                  </div>
+                }
+              } @else if (fila.conexion) {
+                <p class="meta">
+                  {{ fila.conexion.activa ? 'Recibe cobros.' : 'En pausa, no recibe cobros.' }}
+                </p>
+              }
+            </li>
+          }
+        </ul>
+      </section>
+    } @empty {
+      <p class="vacio">No hay pasarelas disponibles todavía.</p>
+    }
+  </div>
+} @else if (cargando()) {
+  <p class="cargando" role="status">
+    <mat-spinner diameter="22" />
+    Cargando pasarelas
+  </p>
+}

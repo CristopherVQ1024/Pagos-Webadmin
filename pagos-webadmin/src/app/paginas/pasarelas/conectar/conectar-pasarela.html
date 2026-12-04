@@ -1,0 +1,251 @@
+<a class="volver" routerLink="/pasarelas">
+  <app-icono nombre="atras" />
+  Pasarelas
+</a>
+
+@if (errorCarga(); as error) {
+  <div class="estado-pagina">
+    <app-aviso tono="error">{{ error }}</app-aviso>
+    <button mat-stroked-button type="button" (click)="cargar()">Reintentar</button>
+  </div>
+} @else if (!listo()) {
+  <p class="cargando" role="status">
+    <mat-spinner diameter="22" />
+    Cargando
+  </p>
+} @else if (info(); as pasarela) {
+  <header class="cabecera">
+    <h1>Conectar {{ pasarela.nombre }}</h1>
+    <p>
+      Son cuatro pasos y toman unos minutos. Tus llaves se guardan cifradas y no se vuelven a
+      mostrar.
+    </p>
+  </header>
+
+  <mat-stepper
+    class="asistente"
+    linear
+    animationDuration="200"
+    [selectedIndex]="pasoInicial()"
+  >
+    <ng-template matStepperIcon="done"><app-icono class="paso-hecho" nombre="check" /></ng-template>
+    <ng-template matStepperIcon="edit"><app-icono class="paso-hecho" nombre="check" /></ng-template>
+
+    <mat-step label="Ambiente" [completed]="true">
+      <div class="paso">
+        <h2>¿Qué ambiente vas a conectar?</h2>
+
+        <fieldset class="ambientes">
+          <legend class="solo-lectores">Ambiente</legend>
+          @for (a of ambientes; track a) {
+            <label class="opcion" [class.elegida]="ambienteSel() === a">
+              <input
+                type="radio"
+                name="ambiente"
+                [value]="a"
+                [checked]="ambienteSel() === a"
+                (change)="elegir(a)"
+              />
+              <span class="opcion-texto">
+                <strong>{{ nombres[a] }}</strong>
+                <span>{{ descripciones[a] }}</span>
+                @if (pasarela.conexiones[a]) {
+                  <small>Ya tiene llaves conectadas, se reemplazan al continuar.</small>
+                }
+              </span>
+            </label>
+          }
+        </fieldset>
+
+        <h3>Cómo conseguir tus llaves en {{ pasarela.nombre }}</h3>
+        <ol class="pasos">
+          @for (texto of pasarela.guia.pasos; track $index) {
+            <li>{{ texto }}</li>
+          }
+        </ol>
+        <a
+          mat-stroked-button
+          class="enlace"
+          [href]="pasarela.guia.enlace"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Abrir la guía de {{ pasarela.nombre }}
+          <app-icono nombre="externo" />
+        </a>
+
+        @if (modo() === 'simulado') {
+          <app-aviso class="nota">
+            El portal está en modo simulado. No se contacta a {{ pasarela.nombre }} y las llaves
+            solo se revisan por su formato.
+          </app-aviso>
+        }
+
+        <div class="botones">
+          <button mat-flat-button matStepperNext type="button">Ya tengo mis llaves</button>
+        </div>
+      </div>
+    </mat-step>
+
+    <mat-step label="Llaves" [completed]="valido()">
+      <div class="paso">
+        <h2>Pega tus llaves {{ textoAmbiente() }}</h2>
+        <p class="ayuda-paso">
+          Cópialas del panel de {{ pasarela.nombre }} tal como aparecen. Las secretas se ocultan
+          mientras escribes.
+        </p>
+
+        @if (formulario(); as f) {
+          <app-campos-llaves [campos]="pasarela.campos" [formulario]="f" [conexion]="conexion()" />
+        }
+
+        <div class="botones">
+          <button mat-button matStepperPrevious type="button">Atrás</button>
+          <button mat-flat-button type="button" (click)="validarLlaves()">Validar llaves</button>
+        </div>
+      </div>
+    </mat-step>
+
+    <mat-step label="Validación" [completed]="validacion() === 'valida'">
+      <div class="paso" aria-live="polite">
+        @switch (validacion()) {
+          @case ('validando') {
+            <div class="resultado">
+              <mat-spinner diameter="28" />
+              <div>
+                <h2>Comprobando tus llaves</h2>
+                <p class="ayuda-paso">
+                  Estamos consultando a {{ pasarela.nombre }}, no cierres esta página.
+                </p>
+              </div>
+            </div>
+          }
+          @case ('valida') {
+            <div class="resultado resultado-ok">
+              <span class="sello"><app-icono nombre="check" /></span>
+              <div>
+                <h2>{{ pasarela.nombre }} aceptó tus llaves</h2>
+                <p class="ayuda-paso">
+                  Guardamos la conexión {{ textoAmbiente() }}. Las llaves quedaron cifradas y solo
+                  verás una pista de las secretas.
+                </p>
+              </div>
+            </div>
+            <div class="botones">
+              <button mat-flat-button matStepperNext type="button">Continuar</button>
+            </div>
+          }
+          @case ('rechazada') {
+            <div class="resultado resultado-error">
+              <span class="sello"><app-icono nombre="alerta" /></span>
+              <div>
+                <h2>{{ pasarela.nombre }} no aceptó las llaves</h2>
+                <p class="ayuda-paso">{{ mensaje() }}</p>
+                <p class="ayuda-paso">No se guardó nada. Corrige las llaves y vuelve a validar.</p>
+              </div>
+            </div>
+            <div class="botones">
+              <button mat-flat-button matStepperPrevious type="button">Corregir las llaves</button>
+            </div>
+          }
+          @case ('caida') {
+            <div class="resultado resultado-error">
+              <span class="sello"><app-icono nombre="alerta" /></span>
+              <div>
+                <h2>No pudimos hablar con {{ pasarela.nombre }}</h2>
+                <p class="ayuda-paso">{{ mensaje() }}</p>
+                <p class="ayuda-paso">
+                  No se guardó nada. Puedes volver a intentarlo en un momento.
+                </p>
+              </div>
+            </div>
+            <div class="botones">
+              <button mat-button matStepperPrevious type="button">Atrás</button>
+              <button mat-flat-button type="button" (click)="enviar()">Reintentar</button>
+            </div>
+          }
+          @default {
+            <h2>Valida tus llaves</h2>
+            <p class="ayuda-paso">
+              Antes de guardarlas comprobamos con {{ pasarela.nombre }} que funcionen.
+            </p>
+            <div class="botones">
+              <button mat-button matStepperPrevious type="button">Atrás</button>
+              <button mat-flat-button type="button" (click)="enviar()">Validar ahora</button>
+            </div>
+          }
+        }
+      </div>
+    </mat-step>
+
+    <mat-step [label]="pasarela.capacidades.webhook ? 'Webhook' : 'Listo'">
+      <div class="paso">
+        @if (conexion(); as c) {
+          <div class="resultado resultado-ok">
+            <span class="sello"><app-icono nombre="check" /></span>
+            <div>
+              <h2>
+                {{ pasarela.nombre }} quedó conectada en {{ nombres[ambienteSel()].toLowerCase() }}
+              </h2>
+              <p class="ayuda-paso">
+                @if (monedas()) {
+                  Ya puedes cobrar en {{ monedas() }}.
+                }
+                @if (!c.activa) {
+                  La conexión está en pausa, actívala desde la lista de pasarelas.
+                }
+              </p>
+            </div>
+          </div>
+
+          @if (pasarela.capacidades.webhook && c.webhook_url) {
+            <h3>Avisa a {{ pasarela.nombre }} dónde enviar los pagos</h3>
+            <p class="ayuda-paso">
+              Copia esta dirección y pégala en el panel de {{ pasarela.nombre }}.
+            </p>
+            <div class="copiable">
+              <code class="url">{{ c.webhook_url }}</code>
+              <button mat-stroked-button type="button" (click)="copiar(c.webhook_url)">
+                <app-icono [nombre]="copiado() ? 'check' : 'copiar'" />
+                {{ copiado() ? 'Copiada' : 'Copiar' }}
+              </button>
+            </div>
+            @if (pasarela.guia.webhook; as guia) {
+              @if (guia.pasos.length) {
+                <ol class="pasos">
+                  @for (texto of guia.pasos; track $index) {
+                    <li>{{ texto }}</li>
+                  }
+                </ol>
+              }
+              @if (guia.eventos.length) {
+                <p class="ayuda-paso">Eventos que conviene marcar:</p>
+                <ul class="eventos">
+                  @for (evento of guia.eventos; track evento) {
+                    <li>{{ evento }}</li>
+                  }
+                </ul>
+              }
+            }
+            @if (modo() === 'simulado') {
+              <app-aviso class="nota"
+                >En modo simulado no necesitas pegarla en ningún panel todavía.</app-aviso
+              >
+            }
+          }
+        }
+
+        <div class="botones">
+          <button mat-button matStepperPrevious type="button">Atrás</button>
+          <a mat-stroked-button routerLink="/pagos">Ir a cobros</a>
+          <a mat-flat-button routerLink="/pasarelas">Ir a pasarelas</a>
+        </div>
+      </div>
+    </mat-step>
+  </mat-stepper>
+} @else {
+  <div class="estado-pagina">
+    <app-aviso tono="error">Esa pasarela no está disponible.</app-aviso>
+    <a mat-stroked-button routerLink="/pasarelas">Volver a pasarelas</a>
+  </div>
+}

@@ -1,0 +1,36 @@
+:root {
+  --fuente: 'Figtree Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --c-papel: #f4f1e9;
+  --c-papel-hondo: #ebe6d8;
+  --c-superficie: #fbfaf6;
+  --c-tinta: #1b2420;
+  --c-tinta-suave: #55615a;
+  --c-linea: #ddd7c8;
+  --c-linea-fuerte: #c4bda9;
+
+  --c-primario: #0b5d4f;
+  --c-primario-hondo: #08473c;
+  --c-primario-suave: #dcece6;
+  --c-sobre-primario: #f6f3ea;
+
+  --c-ambar: #8a5300;
+  --c-ambar-suave: #f6e6c6;
+  --c-error: #b3261e;
+  --c-error-suave: #fbe4e0;
+  --c-ok: #0b5d4f;
+
+  --r-s: 8px;
+  --r-m: 12px;
+  --r-l: 20px;
+
+  --e-1: 0 1px 2px rgb(27 36 32 / 0.06), 0 2px 6px rgb(27 36 32 / 0.05);
+  --e-2: 0 2px 4px rgb(27 36 32 / 0.06), 0 12px 32px rgb(27 36 32 / 0.1);
+
+  --ease-salida: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-mov: cubic-bezier(0.77, 0, 0.175, 1);
+
+  --marco-max: 1390px;
+  --alto-barra-inferior: 64px;
+}
+

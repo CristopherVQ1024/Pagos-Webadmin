@@ -1,0 +1,77 @@
+<app-acceso>
+  <div class="form-entrada">
+    <header class="form-cabecera">
+      <h1>Ingresa a tu panel</h1>
+      <p>Gestiona tus enlaces de cobro y tus pasarelas.</p>
+    </header>
+
+    <form class="form" [formGroup]="formulario" (ngSubmit)="enviar()" novalidate>
+      @if (error(); as mensaje) {
+        <app-aviso class="aviso" tono="error">{{ mensaje }}</app-aviso>
+      } @else if (aviso(); as sesion) {
+        <app-aviso class="aviso">{{ sesion.mensaje }} @if (sesion.detalle) { {{ sesion.detalle }} }</app-aviso>
+      }
+
+      <mat-form-field appearance="outline" hideRequiredMarker>
+        <mat-label>Correo</mat-label>
+        <input
+          matInput
+          type="email"
+          formControlName="correo"
+          autocomplete="username"
+          inputmode="email"
+          autocapitalize="none"
+          autocorrect="off"
+          spellcheck="false"
+          maxlength="190"
+        />
+        @if (formulario.controls.correo.hasError('required')) {
+          <mat-error>Escribe tu correo</mat-error>
+        } @else if (formulario.controls.correo.hasError('email')) {
+          <mat-error>El correo no es válido</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" hideRequiredMarker>
+        <mat-label>Clave</mat-label>
+        <input
+          matInput
+          [type]="claveVisible() ? 'text' : 'password'"
+          formControlName="clave"
+          autocomplete="current-password"
+          autocapitalize="none"
+          autocorrect="off"
+          spellcheck="false"
+          maxlength="72"
+        />
+        <button
+          matSuffix
+          mat-icon-button
+          type="button"
+          class="ver-clave"
+          [attr.aria-label]="claveVisible() ? 'Ocultar la clave' : 'Mostrar la clave'"
+          [attr.aria-pressed]="claveVisible()"
+          (click)="claveVisible.set(!claveVisible())"
+        >
+          <app-icono [nombre]="claveVisible() ? 'ojo-cerrado' : 'ojo'" />
+        </button>
+        @if (formulario.controls.clave.hasError('required')) {
+          <mat-error>Escribe tu clave</mat-error>
+        }
+      </mat-form-field>
+
+      <button mat-flat-button class="enviar" type="submit" [disabled]="enviando()">
+        <span class="enviar-contenido">
+          @if (enviando()) {
+            <mat-progress-spinner mode="indeterminate" diameter="20" />
+            Ingresando
+          } @else {
+            Ingresar
+          }
+        </span>
+      </button>
+    </form>
+
+    <p class="form-pie">¿Aún no tienes cuenta? <a routerLink="/registro">Crea una</a></p>
+  </div>
+</app-acceso>

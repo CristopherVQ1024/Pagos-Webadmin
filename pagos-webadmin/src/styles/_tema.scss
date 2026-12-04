@@ -1,0 +1,57 @@
+@use '@angular/material' as mat;
+
+html {
+  color-scheme: light;
+
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$green-palette,
+        theme-type: light,
+      ),
+      typography: (
+        plain-family: ('Figtree Variable', system-ui, sans-serif),
+        brand-family: ('Figtree Variable', system-ui, sans-serif),
+        bold-weight: 700,
+        medium-weight: 600,
+        regular-weight: 450,
+      ),
+      density: 0,
+    )
+  );
+
+  @include mat.theme-overrides(
+    (
+      primary: #0b5d4f,
+      on-primary: #f6f3ea,
+      primary-container: #dcece6,
+      on-primary-container: #05352d,
+      secondary: #55615a,
+      secondary-container: #e7e2d3,
+      on-secondary-container: #1b2420,
+      tertiary: #8a5300,
+      tertiary-container: #f6e6c6,
+      on-tertiary-container: #4a2c00,
+      error: #b3261e,
+      error-container: #fbe4e0,
+      on-error-container: #5c0e09,
+      background: #f4f1e9,
+      on-background: #1b2420,
+      surface: #f4f1e9,
+      on-surface: #1b2420,
+      on-surface-variant: #55615a,
+      surface-container-lowest: #ffffff,
+      surface-container-low: #fbfaf6,
+      surface-container: #f0ecdf,
+      surface-container-high: #ebe6d8,
+      surface-container-highest: #e5dfcf,
+      outline: #8c9189,
+      outline-variant: #ddd7c8,
+      corner-extra-small: 10px,
+      corner-small: 10px,
+      corner-medium: 12px,
+      corner-large: 16px,
+      corner-extra-large: 20px,
+    )
+  );
+}

@@ -1,0 +1,26 @@
+:host {
+  display: block;
+}
+
+.cabecera {
+  display: grid;
+  gap: 8px;
+  max-width: 60ch;
+
+  h1 {
+    font-size: clamp(1.625rem, 1.3rem + 1.2vw, 2.125rem);
+  }
+
+  p {
+    color: var(--c-tinta-suave);
+  }
+}
+
+.nota {
+  margin-top: 32px;
+  padding: 20px;
+  border: 1px dashed var(--c-linea-fuerte);
+  border-radius: var(--r-m);
+  color: var(--c-tinta-suave);
+  font-size: 0.9375rem;
+}

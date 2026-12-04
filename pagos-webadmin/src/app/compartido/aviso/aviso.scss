@@ -1,0 +1,28 @@
+:host {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--r-m);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+:host(.tono-error) {
+  background: var(--c-error-suave);
+  color: #5c0e09;
+}
+
+:host(.tono-info) {
+  background: var(--c-primario-suave);
+  color: #05352d;
+}
+
+app-icono {
+  margin-top: 1px;
+}
+
+.texto {
+  min-width: 0;
+}

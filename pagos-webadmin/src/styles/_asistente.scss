@@ -1,0 +1,30 @@
+.asistente {
+  .mat-step-header {
+    border-radius: var(--r-m);
+  }
+}
+
+@media (max-width: 900px) {
+  .asistente {
+    .mat-horizontal-stepper-header-container {
+      padding-inline: 4px;
+    }
+
+    .mat-step-header {
+      padding-inline: 8px;
+    }
+
+    .mat-step-label:not(.mat-step-label-selected) {
+      display: none;
+    }
+
+    .mat-stepper-horizontal-line {
+      min-width: 12px;
+      margin-inline: 0;
+    }
+
+    .mat-horizontal-content-container {
+      padding-inline: 16px;
+    }
+  }
+}

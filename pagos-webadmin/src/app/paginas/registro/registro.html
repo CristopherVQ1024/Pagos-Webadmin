@@ -1,0 +1,109 @@
+<app-acceso>
+  <div class="form-entrada">
+    <header class="form-cabecera">
+      <h1>Crea tu cuenta</h1>
+      <p>Registra tu empresa y empieza a cobrar con enlaces de pago.</p>
+    </header>
+
+    <form class="form" [formGroup]="formulario" (ngSubmit)="enviar()" novalidate>
+      @if (error(); as mensaje) {
+        <app-aviso class="aviso" tono="error">{{ mensaje }}</app-aviso>
+      }
+
+      <mat-form-field appearance="outline" hideRequiredMarker>
+        <mat-label>Nombre de la empresa</mat-label>
+        <input matInput formControlName="empresa" autocomplete="organization" maxlength="150" />
+        @if (formulario.controls.empresa.hasError('required')) {
+          <mat-error>Escribe el nombre de tu empresa</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" hideRequiredMarker>
+        <mat-label>RUC (opcional)</mat-label>
+        <input
+          matInput
+          formControlName="ruc"
+          inputmode="numeric"
+          autocomplete="off"
+          maxlength="11"
+          spellcheck="false"
+        />
+        @if (formulario.controls.ruc.hasError('pattern')) {
+          <mat-error>El RUC tiene 11 dígitos</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" hideRequiredMarker>
+        <mat-label>Tu nombre</mat-label>
+        <input matInput formControlName="nombre" autocomplete="name" maxlength="150" />
+        @if (formulario.controls.nombre.hasError('required')) {
+          <mat-error>Escribe tu nombre</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" hideRequiredMarker>
+        <mat-label>Correo</mat-label>
+        <input
+          matInput
+          type="email"
+          formControlName="correo"
+          autocomplete="username"
+          inputmode="email"
+          autocapitalize="none"
+          autocorrect="off"
+          spellcheck="false"
+          maxlength="190"
+        />
+        @if (formulario.controls.correo.hasError('required')) {
+          <mat-error>Escribe tu correo</mat-error>
+        } @else if (formulario.controls.correo.hasError('email')) {
+          <mat-error>El correo no es válido</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" hideRequiredMarker>
+        <mat-label>Clave</mat-label>
+        <input
+          matInput
+          [type]="claveVisible() ? 'text' : 'password'"
+          formControlName="clave"
+          autocomplete="new-password"
+          autocapitalize="none"
+          autocorrect="off"
+          spellcheck="false"
+          maxlength="72"
+        />
+        <button
+          matSuffix
+          mat-icon-button
+          type="button"
+          class="ver-clave"
+          [attr.aria-label]="claveVisible() ? 'Ocultar la clave' : 'Mostrar la clave'"
+          [attr.aria-pressed]="claveVisible()"
+          (click)="claveVisible.set(!claveVisible())"
+        >
+          <app-icono [nombre]="claveVisible() ? 'ojo-cerrado' : 'ojo'" />
+        </button>
+        <mat-hint>Mínimo 10 caracteres</mat-hint>
+        @if (formulario.controls.clave.hasError('required')) {
+          <mat-error>Escribe una clave</mat-error>
+        } @else if (formulario.controls.clave.hasError('minlength')) {
+          <mat-error>La clave debe tener al menos 10 caracteres</mat-error>
+        }
+      </mat-form-field>
+
+      <button mat-flat-button class="enviar" type="submit" [disabled]="enviando()">
+        <span class="enviar-contenido">
+          @if (enviando()) {
+            <mat-progress-spinner mode="indeterminate" diameter="20" />
+            Creando cuenta
+          } @else {
+            Crear cuenta
+          }
+        </span>
+      </button>
+    </form>
+
+    <p class="form-pie">¿Ya tienes cuenta? <a routerLink="/ingreso">Ingresa</a></p>
+  </div>
+</app-acceso>

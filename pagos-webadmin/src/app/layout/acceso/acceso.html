@@ -1,0 +1,48 @@
+<div class="acceso page-width">
+  <section class="panel">
+    <div class="panel-marca">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="9" />
+        <path d="M9 21.5V10.5h6.2a3.6 3.6 0 0 1 0 7.2H12" />
+        <circle cx="21.8" cy="21.5" r="1.9" />
+      </svg>
+      <span class="marca-texto">Pagos</span>
+    </div>
+
+    <div class="panel-mensaje">
+      <h2>Crea un enlace, compártelo y cobra con tarjeta.</h2>
+      <p>Conectas tus propias llaves de Culqi o Niubiz y cada pago llega directo a tu cuenta de la pasarela.</p>
+    </div>
+
+    <div class="muestra" aria-hidden="true">
+      <div class="enlace enlace-fondo">
+        <span class="enlace-etiqueta">Pedido 1000</span>
+        <span class="enlace-monto">S/ 80,00</span>
+      </div>
+      <div class="enlace enlace-frente">
+        <div class="enlace-fila">
+          <span class="enlace-etiqueta"><app-icono nombre="enlace" /> Enlace de pago</span>
+          <span class="estado"><app-icono nombre="check" /> Pagado</span>
+        </div>
+        <span class="enlace-concepto">Pedido 1001</span>
+        <span class="enlace-monto enlace-monto-grande">S/ 150,50</span>
+        <span class="enlace-pie">Visa terminada en 1111</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="formulario">
+    <div class="marca-movil">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="9" />
+        <path d="M9 21.5V10.5h6.2a3.6 3.6 0 0 1 0 7.2H12" />
+        <circle cx="21.8" cy="21.5" r="1.9" />
+      </svg>
+      <span class="marca-texto">Pagos</span>
+    </div>
+
+    <div class="cuerpo">
+      <ng-content />
+    </div>
+  </section>
+</div>

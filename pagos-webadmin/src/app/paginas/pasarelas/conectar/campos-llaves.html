@@ -1,0 +1,53 @@
+<div class="campos">
+  @for (campo of campos(); track campo.clave) {
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" hideRequiredMarker>
+      <mat-label
+        >{{ campo.etiqueta }}
+        @if (!campo.obligatorio) {
+          (opcional)
+        }
+      </mat-label>
+      <input
+        matInput
+        [formControl]="control(campo.clave)"
+        [type]="campo.secreto && !visibles()[campo.clave] ? 'password' : 'text'"
+        [placeholder]="pista(campo) ? 'Guardada: ' + pista(campo) : (campo.ejemplo ?? '')"
+        [attr.autocomplete]="campo.secreto ? 'new-password' : 'off'"
+        [attr.name]="campo.clave"
+        autocapitalize="none"
+        autocorrect="off"
+        spellcheck="false"
+        maxlength="500"
+      />
+      @if (campo.secreto) {
+        <button
+          matSuffix
+          mat-icon-button
+          type="button"
+          [attr.aria-label]="
+            visibles()[campo.clave] ? 'Ocultar ' + campo.etiqueta : 'Mostrar ' + campo.etiqueta
+          "
+          [attr.aria-pressed]="!!visibles()[campo.clave]"
+          (click)="alternar(campo.clave)"
+        >
+          <app-icono [nombre]="visibles()[campo.clave] ? 'ojo-cerrado' : 'ojo'" />
+        </button>
+      }
+      @if (pista(campo); as guardada) {
+        <mat-hint>Guardada como {{ guardada }}. Déjala vacía para conservarla.</mat-hint>
+      } @else if (campo.ayuda) {
+        <mat-hint>{{ campo.ayuda }}</mat-hint>
+      }
+      @if (control(campo.clave).hasError('requerido')) {
+        <mat-error>Este dato es obligatorio.</mat-error>
+      } @else if (control(campo.clave).hasError('formato')) {
+        <mat-error>
+          No tiene el formato correcto.
+          @if (campo.ejemplo) {
+            Por ejemplo {{ campo.ejemplo }}.
+          }
+        </mat-error>
+      }
+    </mat-form-field>
+  }
+</div>

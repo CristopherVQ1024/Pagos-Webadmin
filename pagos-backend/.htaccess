@@ -1,0 +1,21 @@
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  RewriteCond %{HTTP:Authorization} .
+  RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+  # carpetas internas y archivos ocultos nunca se sirven
+  RewriteRule ^(src|vendor|db|tests|storage|scripts)(/|$) - [F,L]
+  RewriteRule (^|/)\.(?!well-known) - [F,L]
+
+  # todo pasa por public, salvo el SSL automatico de cPanel
+  RewriteCond %{REQUEST_URI} !^/public/
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+<FilesMatch "^(\.env.*|composer\.(json|lock)|.*\.(md|sql|log)|error_log|\.gitignore|\.user\.ini)$">
+  Require all denied
+</FilesMatch>
+
+Options -Indexes

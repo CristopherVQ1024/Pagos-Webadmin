@@ -1,0 +1,12 @@
+:host {
+  display: block;
+}
+
+.campos {
+  display: grid;
+  gap: 16px;
+}
+
+mat-form-field {
+  width: 100%;
+}
