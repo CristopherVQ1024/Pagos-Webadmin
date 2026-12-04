@@ -106,7 +106,7 @@ register_shutdown_function(function () use (&$servidores, $vaciar, $tmp) {
     exec('rm -rf ' . escapeshellarg($tmp));
 });
 
-foreach (['sesion', 'empresa', 'usuarios', 'pasarelas', 'pagos', 'resumen'] as $caso) {
+foreach (['sesion', 'empresa', 'usuarios', 'pasarelas', 'pagos', 'resumen', 'webhooks'] as $caso) {
     echo "\n$caso\n";
     require __DIR__ . "/casos/$caso.php";
 }

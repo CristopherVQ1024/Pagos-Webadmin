@@ -2,7 +2,7 @@
 
 API de un portal de pagos multiempresa. Cada empresa se registra, conecta sus propias llaves de pasarela y cobra con enlaces de pago. PHP 8.3 o superior, Slim 4, Eloquent y MySQL.
 
-Estado de las fases del plan: 1 a 4 hechas (esqueleto, sesión, empresa, usuarios, auditoría, contrato de pasarelas Culqi y Niubiz y conexión de credenciales). Cobros, checkout público, devoluciones y webhooks vienen en las fases siguientes y sus tablas ya están en `db/schema.sql`.
+Estado de las fases del plan: 1 a 4 hechas (esqueleto, sesión, empresa, usuarios, auditoría, contrato de pasarelas Culqi y Niubiz y conexión de credenciales). Después se sumaron PayPal, cobros, checkout público y webhooks. Las devoluciones vienen en la fase siguiente y sus tablas ya están en `db/schema.sql`.
 
 ## Decisiones que conviene recordar
 
@@ -108,10 +108,13 @@ tests/                  unidad.php con tests/unidad, run.php con tests/casos y t
 | POST /pasarelas/{pasarela}/{ambiente}/validar | admin | | `{conexion}` |
 | PUT /pasarelas/{pasarela}/{ambiente}/activa | admin | `{activa: bool}` | `{conexion}`. Activar una conexión inválida da 422 |
 | DELETE /pasarelas/{pasarela}/{ambiente} | admin | | `{}`. Borra el secreto y deja la conexión inactiva |
+| POST /webhooks/{pasarela}/{clave} | pública, 300 por IP por minuto | el aviso de la pasarela | `{estado}`: `procesado`, `ignorado` o `error`. Repetido 200 con `repetido: true`, clave o pasarela sin webhook 404, aviso no reconocido 400, sin poder consultar a la pasarela 503 para que reintente |
 
 `usuario` de sesión: `{id, correo, nombre, rol, empresa}`. `empresa`: `{id, nombre, slug, ruc, correo, ambiente}`. `usuario` de la lista: `{id, correo, nombre, rol, activo, ultimo_acceso}`.
 
 `PasarelaInfo`: `{id, nombre, flujo, capacidades, campos, guia, conexiones:{pruebas, produccion}}`. `conexion`: `{activa, validacion, validacion_detalle, validada_en, publico, pistas, webhook_url, monedas, actualizada_en}`. Los secretos nunca salen, solo `pistas`, y `webhook_url` solo existe si la pasarela tiene webhook. Las rutas son `{pasarela:[a-z]+}` y `{ambiente:pruebas|produccion}`.
+
+Webhooks: la `clave` es la de la credencial (`webhook_url` de la conexión), así que el aviso queda atado a una empresa, pasarela y ambiente. El cuerpo del aviso no se cree: solo aporta el id del evento y la referencia del cargo. El estado se pide a la pasarela con `consultar` usando las llaves de esa credencial, y el intento sale de esa respuesta (metadata de Culqi, `custom_id` de PayPal) o de la referencia ya guardada, siempre dentro de la misma credencial. Solo `aprobado` y `rechazado` cambian el cobro, y pasan por `ConciliacionService` con origen `webhook`. Cada evento se guarda una vez en `T_WEBHOOK_EVENTOS` (sin el cuerpo) y un repetido no se vuelve a procesar salvo que haya quedado en `error`. Sirve sobre todo para el cobro que quedó `desconocido` porque la respuesta de la pasarela no llegó: el aviso lo deja pagado y quita la marca de revisión. Niubiz no tiene webhook.
 
 Reglas de usuarios: nadie cambia su propio rol ni se desactiva a sí mismo (403), la clave propia se cambia con `PUT /auth/clave`, y siempre queda al menos un admin (409). Un usuario desactivado pierde la sesión de inmediato.
 
@@ -123,7 +126,7 @@ Reglas de usuarios: nadie cambia su propio rol ni se desactiva a sí mismo (403)
 
 `tests/run.php` levanta la API real contra Culqi y Niubiz falsos (`tests/falsos`, puertos 8095 y 8096, con las formas de respuesta verificadas) con `PAGOS_HTTP_TIMEOUT=2`, y una segunda API en modo simulado en el puerto 8098. Revisa además que los logs no contengan llaves.
 
-Casos actuales: `sesion` (ping, CORS, 401, arranque sin llave, registro, login, límites 429, renovar, logout y clave), `empresa` (edición, 403 de operador y ambiente), `usuarios` (CRUD, aislamiento por empresa, 403 y último admin) y `pasarelas` (formato, llaves inválidas 422, pasarela caída 502, secreto cifrado, actualizar solo lo público, Niubiz con PEN y USD, desconectar, aislamiento entre empresas, modo simulado, auditoría y logs sin secretos).
+Casos actuales: `webhooks` (cobro desconocido que el aviso deja pagado, repetidos, eventos ajenos, cargo desconocido 503 y reintento, claves inválidas 404 y avisos mal formados 400), `sesion` (ping, CORS, 401, arranque sin llave, registro, login, límites 429, renovar, logout y clave), `empresa` (edición, 403 de operador y ambiente), `usuarios` (CRUD, aislamiento por empresa, 403 y último admin) y `pasarelas` (formato, llaves inválidas 422, pasarela caída 502, secreto cifrado, actualizar solo lo público, Niubiz con PEN y USD, desconectar, aislamiento entre empresas, modo simulado, auditoría y logs sin secretos).
 
 ## Integraciones: verificado el 2026-12-04
 
